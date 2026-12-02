@@ -15,9 +15,14 @@ import '../../theme/app_typography.dart';
 import '../widgets/state_views.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, this.onSeeAllServices});
+  const DashboardScreen({
+    super.key,
+    this.onSeeAllServices,
+    this.onOpenNearby,
+  });
 
   final VoidCallback? onSeeAllServices;
+  final VoidCallback? onOpenNearby;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -187,6 +192,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+
+                // Explore Nearby Providers Shortcut Card
+                if (widget.onOpenNearby != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    child: Card(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      child: InkWell(
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusLg),
+                        onTap: widget.onOpenNearby,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor:
+                                    theme.colorScheme.primaryContainer,
+                                child: Icon(
+                                  Icons.map_outlined,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      AppLabel.exploreNearbyTitle,
+                                      style: AppTypography.cardTitle(context),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      AppLabel.exploreNearbySubtitle,
+                                      style: AppTypography.bodySmall(context)
+                                          .copyWith(
+                                        color: theme
+                                            .colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.arrow_forward_ios_rounded,
+                                  size: 16),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
 
                 // Featured Providers List
                 Padding(

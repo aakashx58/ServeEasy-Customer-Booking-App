@@ -19,6 +19,11 @@ class AppLabel {
   static const featuredProviders = 'Featured Providers';
   static const seeAll = 'See all';
   static const bookNow = 'Book Now';
+  static const exploreNearbyTitle = 'Explore Nearby Providers';
+  static const exploreNearbySubtitle =
+      'Find top-rated professionals on the live map';
+  static const openMap = 'Open Map';
+  static const recenterMap = 'Recenter on my location';
 
   // Auth
   static const welcomeTitle = 'Welcome to ServeEasy';

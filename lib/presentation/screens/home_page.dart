@@ -65,6 +65,7 @@ class _HomePageState extends State<HomePage> {
       case 0:
         return DashboardScreen(
           onSeeAllServices: () => setState(() => _selectedIndex = 1),
+          onOpenNearby: () => setState(() => _selectedIndex = 2),
         );
       case 1:
         return const ServicesScreen();
