@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../../data/models/booking_model.dart';
 import '../../data/models/service_model.dart';
@@ -11,6 +12,7 @@ class LocalCache {
   static const String _servicesKey = 'cached_services';
   static const String _bookingsKey = 'cached_bookings';
   static const String _userKey = 'cached_user';
+  static const String _themeModeKey = 'theme_mode';
 
   Box<dynamic>? _box;
 
@@ -62,6 +64,23 @@ class LocalCache {
     return list
         .map((e) => BookingModel.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<void> saveThemeMode(ThemeMode mode) async {
+    await _box?.put(_themeModeKey, mode.name);
+  }
+
+  ThemeMode readThemeMode() {
+    final raw = _box?.get(_themeModeKey) as String?;
+    switch (raw) {
+      case 'light':
+        return ThemeMode.light;
+      case 'dark':
+        return ThemeMode.dark;
+      case 'system':
+      default:
+        return ThemeMode.system;
+    }
   }
 
   Future<void> clearAll() async {

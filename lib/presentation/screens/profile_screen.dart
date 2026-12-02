@@ -8,6 +8,7 @@ import '../../features/auth/auth_state.dart';
 import '../../features/bookings/bookings_bloc.dart';
 import '../../features/bookings/bookings_event.dart';
 import '../../features/bookings/bookings_state.dart';
+import '../../features/theme/theme_cubit.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -187,6 +188,69 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary
+                                      .withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusSm,
+                                  ),
+                                ),
+                                child: Icon(
+                                  Icons.dark_mode_outlined,
+                                  color: theme.colorScheme.primary,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Text(
+                                AppLabel.appearance,
+                                style: AppTypography.cardTitle(context),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          BlocBuilder<ThemeCubit, ThemeMode>(
+                            builder: (context, mode) {
+                              return SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<ThemeMode>(
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: ThemeMode.system,
+                                      label: Text(AppLabel.themeSystem),
+                                    ),
+                                    ButtonSegment(
+                                      value: ThemeMode.light,
+                                      label: Text(AppLabel.themeLight),
+                                    ),
+                                    ButtonSegment(
+                                      value: ThemeMode.dark,
+                                      label: Text(AppLabel.themeDark),
+                                    ),
+                                  ],
+                                  selected: {mode},
+                                  onSelectionChanged: (selection) {
+                                    context
+                                        .read<ThemeCubit>()
+                                        .setThemeMode(selection.first);
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
                     _ProfileTile(
                       icon: Icons.notifications_active_outlined,
                       iconColor: theme.colorScheme.secondary,

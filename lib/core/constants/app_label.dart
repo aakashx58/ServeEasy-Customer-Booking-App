@@ -104,6 +104,10 @@ class AppLabel {
   static const preferences = 'App Info';
   static const pushNotifications = 'Push Notifications';
   static const pushNotificationsSubtitle = 'Booking confirmations & live status';
+  static const appearance = 'Appearance';
+  static const themeSystem = 'System';
+  static const themeLight = 'Light';
+  static const themeDark = 'Dark';
   static const appVersion = 'App Version';
   static const apiEnvironment = 'API Environment';
   static const mockApiLabel = 'In-App Mock API + Mock WebSocket';

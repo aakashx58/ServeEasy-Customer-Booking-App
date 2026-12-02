@@ -20,6 +20,7 @@ import 'features/bookings/bookings_event.dart';
 import 'features/connectivity/connectivity_cubit.dart';
 import 'features/services/service_bloc.dart';
 import 'features/services/service_event.dart';
+import 'features/theme/theme_cubit.dart';
 import 'theme/app_theme.dart';
 
 class ServeEasyApp extends StatefulWidget {
@@ -43,6 +44,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
   late final BookingRepository _bookingRepository;
   late final AuthBloc _authBloc;
   late final ConnectivityCubit _connectivityCubit;
+  late final ThemeCubit _themeCubit;
   late final ServiceBloc _serviceBloc;
   late final BookingsBloc _bookingsBloc;
   late final GoRouter _router;
@@ -80,6 +82,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
     )..add(const AuthCheckRequested());
 
     _connectivityCubit = ConnectivityCubit();
+    _themeCubit = ThemeCubit(cache: _cache);
     _serviceBloc = ServiceBloc(
       serviceRepository: _serviceRepository,
       locationChannel: _locationChannel,
@@ -117,6 +120,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
     _dioClient.mockApi?.dispose();
     _authBloc.close();
     _connectivityCubit.close();
+    _themeCubit.close();
     _serviceBloc.close();
     _bookingsBloc.close();
     _router.dispose();
@@ -137,6 +141,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
         providers: [
           BlocProvider.value(value: _authBloc),
           BlocProvider.value(value: _connectivityCubit),
+          BlocProvider.value(value: _themeCubit),
           BlocProvider.value(value: _serviceBloc),
           BlocProvider.value(value: _bookingsBloc),
         ],
@@ -153,13 +158,17 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
               }
             }
           },
-          child: MaterialApp.router(
-            title: 'ServeEasy',
-            theme: lightTheme(),
-            darkTheme: darkTheme(),
-            themeMode: ThemeMode.system,
-            routerConfig: _router,
-            debugShowCheckedModeBanner: false,
+          child: BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              return MaterialApp.router(
+                title: 'ServeEasy',
+                theme: lightTheme(),
+                darkTheme: darkTheme(),
+                themeMode: themeMode,
+                routerConfig: _router,
+                debugShowCheckedModeBanner: false,
+              );
+            },
           ),
         ),
       ),
