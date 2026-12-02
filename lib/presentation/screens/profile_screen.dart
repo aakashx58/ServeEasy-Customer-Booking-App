@@ -71,9 +71,8 @@ class ProfileScreen extends StatelessWidget {
                       leading: const Icon(Icons.cloud_outlined),
                       title: const Text(AppLabel.apiEnvironment),
                       subtitle: Text(
-                        AppConfig.useMockApi
-                            ? AppLabel.mockApiLabel
-                            : AppConfig.apiBaseUrl,
+                        '${AppConfig.environment.name.toUpperCase()} • '
+                        '${AppConfig.useMockApi ? AppLabel.mockApiLabel : AppConfig.apiBaseUrl}',
                       ),
                     ),
                     const Divider(height: 1),

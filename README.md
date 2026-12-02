@@ -21,11 +21,15 @@ cd ios && pod install && cd ..
 # List available simulators
 xcrun simctl list devices
 
-# Run with Mock API (default)
+# Run with Dev / Mock API (default)
 flutter run -d "<IPHONE_OR_IPAD_SIMULATOR_ID>"
 
-# Run against a real backend URL
-flutter run --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=https://api.serveeasy.example.com --dart-define=WS_BASE_URL=wss://api.serveeasy.example.com
+# Run against Stage or Prod environments
+flutter run --dart-define-from-file=env/stage.json
+flutter run --dart-define-from-file=env/prod.json
+
+# Or override via --dart-define
+flutter run --dart-define=ENV=prod --dart-define=USE_MOCK_API=false --dart-define=API_BASE_URL=https://api.serveeasy.example.com --dart-define=WS_BASE_URL=wss://api.serveeasy.example.com
 ```
 
 ### Demo / Mock Credentials

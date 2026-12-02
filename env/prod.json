@@ -1,0 +1,6 @@
+{
+  "ENV": "prod",
+  "USE_MOCK_API": "false",
+  "API_BASE_URL": "https://api.serveeasy.example.com",
+  "WS_BASE_URL": "wss://api.serveeasy.example.com"
+}
