@@ -29,17 +29,16 @@ class AppConfig {
     if (_useMockApiRaw.isNotEmpty) {
       return _useMockApiRaw.toLowerCase() == 'true';
     }
-    return environment.defaultUseMockApi;
+    return environment.useMockApi;
   }
 
   /// Base URL for the REST API when [useMockApi] is false.
-  static String get apiBaseUrl => _apiBaseUrlRaw.isNotEmpty
-      ? _apiBaseUrlRaw
-      : environment.defaultApiBaseUrl;
+  static String get apiBaseUrl =>
+      _apiBaseUrlRaw.isNotEmpty ? _apiBaseUrlRaw : environment.apiBaseUrl;
 
   /// WebSocket URL for live booking status updates when [useMockApi] is false.
   static String get wsBaseUrl =>
-      _wsBaseUrlRaw.isNotEmpty ? _wsBaseUrlRaw : environment.defaultWsBaseUrl;
+      _wsBaseUrlRaw.isNotEmpty ? _wsBaseUrlRaw : environment.wsBaseUrl;
 
   /// Custom URL scheme for deep links.
   static const String deepLinkScheme = 'serveeasy';

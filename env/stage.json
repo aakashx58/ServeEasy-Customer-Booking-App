@@ -1,6 +1,6 @@
 {
   "ENV": "stage",
   "USE_MOCK_API": "false",
-  "API_BASE_URL": "https://stage-api.serveeasy.example.com",
-  "WS_BASE_URL": "wss://stage-api.serveeasy.example.com"
+  "API_BASE_URL": "https://{{STAGE_API_BASE_URL}}",
+  "WS_BASE_URL": "wss://{{STAGE_WS_BASE_URL}}"
 }

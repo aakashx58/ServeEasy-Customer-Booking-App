@@ -1,47 +1,27 @@
-/// Supported deployment environments for ServeEasy.
-enum AppEnvironment {
-  dev(
-    name: 'dev',
-    defaultUseMockApi: true,
-    defaultApiBaseUrl: 'https://dev-api.serveeasy.example.com',
-    defaultWsBaseUrl: 'wss://dev-api.serveeasy.example.com',
-  ),
-  stage(
-    name: 'stage',
-    defaultUseMockApi: false,
-    defaultApiBaseUrl: 'https://stage-api.serveeasy.example.com',
-    defaultWsBaseUrl: 'wss://stage-api.serveeasy.example.com',
-  ),
-  prod(
-    name: 'prod',
-    defaultUseMockApi: false,
-    defaultApiBaseUrl: 'https://api.serveeasy.example.com',
-    defaultWsBaseUrl: 'wss://api.serveeasy.example.com',
-  );
+import 'env_dev.dart';
+import 'env_prod.dart';
+import 'env_stage.dart';
 
-  const AppEnvironment({
-    required this.name,
-    required this.defaultUseMockApi,
-    required this.defaultApiBaseUrl,
-    required this.defaultWsBaseUrl,
-  });
+/// Base contract for deployment environment configurations (`dev`, `stage`, `prod`).
+abstract class AppEnvironment {
+  const AppEnvironment();
 
-  final String name;
-  final bool defaultUseMockApi;
-  final String defaultApiBaseUrl;
-  final String defaultWsBaseUrl;
+  String get name;
+  bool get useMockApi;
+  String get apiBaseUrl;
+  String get wsBaseUrl;
 
   static AppEnvironment fromString(String value) {
     switch (value.trim().toLowerCase()) {
       case 'stage':
       case 'staging':
-        return AppEnvironment.stage;
+        return const StageEnvironment();
       case 'prod':
       case 'production':
-        return AppEnvironment.prod;
+        return const ProdEnvironment();
       case 'dev':
       default:
-        return AppEnvironment.dev;
+        return const DevEnvironment();
     }
   }
 }
