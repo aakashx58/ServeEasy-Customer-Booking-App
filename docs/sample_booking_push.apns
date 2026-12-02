@@ -1,0 +1,14 @@
+{
+  "Simulator Target Bundle": "com.example.customerBookingApp",
+  "aps": {
+    "alert": {
+      "title": "Booking Confirmed",
+      "body": "SparklePro Cleaners confirmed your Deep Home Cleaning for tomorrow at 10:00."
+    },
+    "sound": "default",
+    "badge": 1
+  },
+  "booking_id": "bk-101",
+  "status": "CONFIRMED",
+  "deep_link": "serveeasy://bookings/bk-101"
+}
