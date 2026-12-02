@@ -85,10 +85,17 @@ class AppLabel {
   // Profile
   static const profile = 'Profile';
   static const guest = 'Guest';
+  static const verifiedCustomer = 'ServeEasy Member';
+  static const totalBookings = 'Total';
+  static const securityAndEnv = 'Environment & Security';
+  static const preferences = 'App Info';
+  static const pushNotifications = 'Push Notifications';
+  static const pushNotificationsSubtitle = 'Booking confirmations & live status';
+  static const appVersion = 'App Version';
   static const apiEnvironment = 'API Environment';
   static const mockApiLabel = 'In-App Mock API + Mock WebSocket';
   static const tokenStorage = 'Token Storage';
-  static const keychainSubtitle = 'iOS Keychain (kSecClassGenericPassword)';
+  static const keychainSubtitle = 'iOS Keychain / Android Keystore';
   static const logOut = 'Log Out';
 
   // Common States
