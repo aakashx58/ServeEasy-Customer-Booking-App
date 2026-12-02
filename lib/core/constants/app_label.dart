@@ -1,0 +1,100 @@
+/// Centralized UI string constants for ServeEasy iOS.
+class AppLabel {
+  const AppLabel._();
+
+  // App & Splash
+  static const appName = 'ServeEasy';
+  static const checkingSession = 'Checking session...';
+
+  // Navigation
+  static const navServices = 'Services';
+  static const navNearby = 'Nearby';
+  static const navBookings = 'Bookings';
+  static const navProfile = 'Profile';
+
+  // Auth
+  static const welcomeTitle = 'Welcome to ServeEasy';
+  static const welcomeSubtitle = 'Sign in to book trusted local services';
+  static const email = 'Email';
+  static const password = 'Password';
+  static const passwordMin8 = 'Password (min 8 characters)';
+  static const showPassword = 'Show password';
+  static const hidePassword = 'Hide password';
+  static const signIn = 'Sign In';
+  static const useDemoCredentials = 'Use Demo Credentials';
+  static const noAccountRegister = "Don't have an account? Register";
+  static const createAccount = 'Create Account';
+  static const joinServeEasy = 'Join ServeEasy';
+  static const joinSubtitle = 'Book services and track them in real time.';
+  static const fullName = 'Full Name';
+  static const alreadyHaveAccount = 'Already have an account? Sign In';
+
+  // Services & Nearby
+  static const servicesTitle = 'ServeEasy Services';
+  static const searchServicesHint = 'Search services...';
+  static const clearSearch = 'Clear search';
+  static const sortByDistance = 'Sort by distance';
+  static const filterByPrice = 'Filter by price';
+  static const filterByMaxPrice = 'Filter by Max Price';
+  static const clear = 'Clear';
+  static const apply = 'Apply';
+  static const unavailable = 'Unavailable';
+  static const noServicesFound = 'No services found';
+  static const noServicesSubtitle = 'Try clearing your search or price filters.';
+  static const resetFilters = 'Reset Filters';
+  static const unableToLoadServices = 'Unable to load services.';
+  static const selectServiceDetails = 'Select a service to view details';
+  static const nearbyProviders = 'Nearby Providers';
+  static const view = 'View';
+  static const serviceUnavailable = 'Service Currently Unavailable';
+  static const offlineBookingDisabled = 'Offline — Booking Disabled';
+  static const bookTimeSlot = 'Book Time Slot';
+
+  // Bookings
+  static const myBookings = 'My Bookings';
+  static const upcoming = 'Upcoming';
+  static const completed = 'Completed';
+  static const cancelled = 'Cancelled';
+  static const noUpcomingBookings = 'No upcoming bookings';
+  static const noUpcomingSubtitle = 'Browse services to book your next visit.';
+  static const noCompletedBookings = 'No completed bookings';
+  static const noCompletedSubtitle = 'Completed bookings will appear here.';
+  static const noCancelledBookings = 'No cancelled bookings';
+  static const noCancelledSubtitle = 'Cancelled bookings will appear here.';
+  static const unableToLoadBookings = 'Unable to load bookings.';
+  static const selectBookingTimeline = 'Select a booking to view timeline';
+  static const bookingNotFound = 'Booking not found.';
+  static const bookService = 'Book Service';
+  static const selectDate = 'Select Date';
+  static const availableTimeSlots = 'Available Time Slots';
+  static const notesLabel = 'Notes for provider (optional)';
+  static const notesHint = 'Gate code, parking instructions, etc.';
+  static const confirmBooking = 'Confirm Booking';
+  static const bookingConfirmedLive =
+      'Booking confirmed! Live status updates active.';
+  static const statusTimeline = 'Status Timeline';
+  static const cancelBooking = 'Cancel Booking';
+  static const offlineCannotCancel = 'Offline — Cannot Cancel';
+  static const cancelBookingTitle = 'Cancel Booking?';
+  static const keepBooking = 'Keep Booking';
+  static const yesCancel = 'Yes, Cancel';
+  static const cancelledStatus = 'Cancelled';
+  static const bookingWasCancelled = 'This booking was cancelled.';
+  static const mockWsSimulate = 'Mock WebSocket: Simulate admin status change';
+
+  // Profile
+  static const profile = 'Profile';
+  static const guest = 'Guest';
+  static const apiEnvironment = 'API Environment';
+  static const mockApiLabel = 'In-App Mock API + Mock WebSocket';
+  static const tokenStorage = 'Token Storage';
+  static const keychainSubtitle = 'iOS Keychain (kSecClassGenericPassword)';
+  static const logOut = 'Log Out';
+
+  // Common States
+  static const offlineBannerMessage =
+      'You are offline. Showing cached data; server actions are disabled.';
+  static const somethingWentWrong = 'Something went wrong';
+  static const retry = 'Retry';
+  static const selectItemDetails = 'Select an item to view details';
+}
