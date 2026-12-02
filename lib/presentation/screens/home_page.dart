@@ -9,6 +9,7 @@ import '../../features/services/service_event.dart';
 import '../widgets/adaptive_split_layout.dart';
 import '../widgets/state_views.dart';
 import 'bookings_screen.dart';
+import 'dashboard_screen.dart';
 import 'nearby_map_screen.dart';
 import 'profile_screen.dart';
 import 'services_screen.dart';
@@ -32,6 +33,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   static const _destinations = [
+    NavigationDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: AppLabel.navHome,
+    ),
     NavigationDestination(
       icon: Icon(Icons.home_repair_service_outlined),
       selectedIcon: Icon(Icons.home_repair_service),
@@ -57,12 +63,16 @@ class _HomePageState extends State<HomePage> {
   Widget _currentBody() {
     switch (_selectedIndex) {
       case 0:
-        return const ServicesScreen();
+        return DashboardScreen(
+          onSeeAllServices: () => setState(() => _selectedIndex = 1),
+        );
       case 1:
-        return const NearbyMapScreen();
+        return const ServicesScreen();
       case 2:
-        return const BookingsScreen();
+        return const NearbyMapScreen();
       case 3:
+        return const BookingsScreen();
+      case 4:
       default:
         return const ProfileScreen();
     }
@@ -98,6 +108,11 @@ class _HomePageState extends State<HomePage> {
                               setState(() => _selectedIndex = i),
                           labelType: NavigationRailLabelType.all,
                           destinations: const [
+                            NavigationRailDestination(
+                              icon: Icon(Icons.home_outlined),
+                              selectedIcon: Icon(Icons.home),
+                              label: Text(AppLabel.navHome),
+                            ),
                             NavigationRailDestination(
                               icon: Icon(Icons.home_repair_service_outlined),
                               selectedIcon: Icon(Icons.home_repair_service),

@@ -7,10 +7,18 @@ class AppLabel {
   static const checkingSession = 'Checking session...';
 
   // Navigation
+  static const navHome = 'Home';
   static const navServices = 'Services';
   static const navNearby = 'Nearby';
   static const navBookings = 'Bookings';
   static const navProfile = 'Profile';
+
+  // Dashboard
+  static const featuredOffers = 'Featured';
+  static const popularServices = 'Popular Services';
+  static const featuredProviders = 'Featured Providers';
+  static const seeAll = 'See all';
+  static const bookNow = 'Book Now';
 
   // Auth
   static const welcomeTitle = 'Welcome to ServeEasy';

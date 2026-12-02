@@ -34,7 +34,7 @@ ThemeData _buildTheme(AppColors colors, Brightness brightness) {
     colorScheme: colorScheme,
     scaffoldBackgroundColor: colorScheme.surface,
     appBarTheme: const AppBarTheme(
-      centerTitle: true,
+      centerTitle: false,
       elevation: 0,
       scrolledUnderElevation: 1,
     ),
