@@ -4,6 +4,9 @@ Customer mobile application for **Fourteen Zones Technology PL**, built with **F
 
 ## Screenshots
 
+<img width="1344" height="2992" alt="Screenshot_1796280344" src="https://github.com/user-attachments/assets/dd041181-1d41-4d7b-9c2a-17ed46b74388" />
+<img width="1344" height="2992" alt="Screenshot_1796280455" src="https://github.com/user-attachments/assets/13c87ac0-06e0-4484-93ef-8d3931694d0a" />
+
 | | | | |
 | :---: | :---: | :---: | :---: |
 | <img src="https://github.com/user-attachments/assets/ccfb8b1a-3fa5-42fb-9fc8-1fabed7190a0" width="220" alt="Screen 1" /> | <img src="https://github.com/user-attachments/assets/42573990-3b80-4dfc-8eaa-32a06039eab8" width="220" alt="Screen 2" /> | <img src="https://github.com/user-attachments/assets/514e0daf-a50e-4432-862e-8d1fbaccce91" width="220" alt="Screen 3" /> | <img src="https://github.com/user-attachments/assets/07ef4a89-e0e7-4b11-b695-45d7942c928b" width="220" alt="Screen 4" /> |
