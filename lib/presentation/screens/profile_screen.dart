@@ -233,13 +233,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1),
                     _ProfileTile(
-                      icon: Icons.notifications_active_outlined,
-                      iconColor: theme.colorScheme.secondary,
-                      title: AppLabel.pushNotifications,
-                      subtitle: AppLabel.pushNotificationsSubtitle,
-                    ),
-                    const Divider(height: 1),
-                    _ProfileTile(
                       icon: Icons.info_outline,
                       iconColor: theme.colorScheme.onSurfaceVariant,
                       title: AppLabel.appVersion,

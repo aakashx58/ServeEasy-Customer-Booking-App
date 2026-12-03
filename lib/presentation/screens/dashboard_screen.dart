@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_label.dart';
+import '../../core/platform/push_channel.dart';
 import '../../data/models/service_model.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_state.dart';
@@ -35,6 +36,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final PageController _carouselController =
       PageController(viewportFraction: 0.9);
   int _carouselIndex = 0;
+  static bool _hasRequestedNotificationPermission = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_hasRequestedNotificationPermission) {
+      _hasRequestedNotificationPermission = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<PushChannel>().requestPermission();
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {

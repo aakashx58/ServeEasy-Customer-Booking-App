@@ -107,19 +107,20 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
         listener: (context, state) async {
           if (state.actionStatus == BookingActionStatus.success &&
               state.lastCreatedBooking != null) {
-            final messenger = ScaffoldMessenger.of(context);
+            final booking = state.lastCreatedBooking!;
             final router = GoRouter.of(context);
             final pushChannel = context.read<PushChannel>();
 
-            // Ask for notification permission after first booking.
-            await pushChannel.requestPermission();
-
-            messenger.showSnackBar(
-              const SnackBar(
-                content: Text(AppLabel.bookingConfirmedLive),
-              ),
+            // Show real OS notification for the newly created booking.
+            await pushChannel.showNotification(
+              title: 'Booking Created',
+              body:
+                  '${booking.serviceName} on ${booking.date} (${booking.slotLabel})',
+              bookingId: booking.id,
             );
-            router.go('/bookings/${state.lastCreatedBooking!.id}');
+
+            router.go('/home');
+            router.push('/bookings/${booking.id}');
           } else if (state.actionStatus == BookingActionStatus.failure &&
               state.actionMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(

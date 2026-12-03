@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../core/config/app_config.dart';
 import '../../core/constants/app_label.dart';
@@ -20,7 +21,19 @@ class BookingDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Booking #$bookingId')),
+      appBar: AppBar(
+        leading: Navigator.canPop(context)
+            ? null
+            : Semantics(
+                label: 'Back to home',
+                button: true,
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.go('/home'),
+                ),
+              ),
+        title: Text('Booking #$bookingId'),
+      ),
       body: BlocBuilder<BookingsBloc, BookingsState>(
         builder: (context, state) {
           final booking = state.bookings
