@@ -2,14 +2,12 @@
 
 Customer mobile application for **Fourteen Zones Technology PL**, built with **Flutter 3.x (Dart 3)** and **native Swift 5.9+** modules for Keychain Services, Core Location, MapKit (`UiKitView`), and APNs Push Notifications.
 
-<img width="1344" height="2992" alt="Screenshot_1796279421" src="https://github.com/user-attachments/assets/ccfb8b1a-3fa5-42fb-9fc8-1fabed7190a0" />
-<img width="1344" height="2992" alt="Screenshot_1796279430" src="https://github.com/user-attachments/assets/42573990-3b80-4dfc-8eaa-32a06039eab8" />
-<img width="1344" height="2992" alt="Screenshot_1796279435" src="https://github.com/user-attachments/assets/514e0daf-a50e-4432-862e-8d1fbaccce91" />
-<img width="1344" height="2992" alt="Screenshot_1796279445" src="https://github.com/user-attachments/assets/07ef4a89-e0e7-4b11-b695-45d7942c928b" />
-<img width="1344" height="2992" alt="Screenshot_1796279455" src="https://github.com/user-attachments/assets/bb5df7e2-d60b-45df-b733-4e70aa9cf68d" />
-<img width="1344" height="2992" alt="Screenshot_1796279466" src="https://github.com/user-attachments/assets/b9fb1798-0db7-46e1-be28-4dbe10686731" />
-<img width="1344" height="2992" alt="Screenshot_1796279458" src="https://github.com/user-attachments/assets/1d9a8560-495f-4942-81fe-4e20f7de29da" />
-<img width="1344" height="2992" alt="Screenshot_1796279462" src="https://github.com/user-attachments/assets/c4230301-92cd-4b03-a441-5a4e056fa2a5" />
+## Screenshots
+
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/ccfb8b1a-3fa5-42fb-9fc8-1fabed7190a0" width="220" alt="Screen 1" /> | <img src="https://github.com/user-attachments/assets/42573990-3b80-4dfc-8eaa-32a06039eab8" width="220" alt="Screen 2" /> | <img src="https://github.com/user-attachments/assets/514e0daf-a50e-4432-862e-8d1fbaccce91" width="220" alt="Screen 3" /> | <img src="https://github.com/user-attachments/assets/07ef4a89-e0e7-4b11-b695-45d7942c928b" width="220" alt="Screen 4" /> |
+| <img src="https://github.com/user-attachments/assets/bb5df7e2-d60b-45df-b733-4e70aa9cf68d" width="220" alt="Screen 5" /> | <img src="https://github.com/user-attachments/assets/b9fb1798-0db7-46e1-be28-4dbe10686731" width="220" alt="Screen 6" /> | <img src="https://github.com/user-attachments/assets/1d9a8560-495f-4942-81fe-4e20f7de29da" width="220" alt="Screen 7" /> | <img src="https://github.com/user-attachments/assets/c4230301-92cd-4b03-a441-5a4e056fa2a5" width="220" alt="Screen 8" /> |
 
 ---
 
