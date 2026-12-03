@@ -115,7 +115,11 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
     final path = parseDeepLinkPath(rawUrl);
     if (path == null) return;
     if (_authBloc.state is AuthAuthenticated) {
-      _router.push(path);
+      final currentLoc =
+          _router.routerDelegate.currentConfiguration.uri.toString();
+      if (currentLoc != path) {
+        _router.push(path);
+      }
     } else {
       _pendingDeepLinkPath = path;
     }

@@ -48,6 +48,14 @@ GoRouter createAppRouter(AuthBloc authBloc) {
   return GoRouter(
     initialLocation: '/',
     refreshListenable: _GoRouterRefreshStream(authBloc.stream),
+    onException: (_, state, router) {
+      final path = parseDeepLinkPath(state.uri.toString());
+      if (path != null) {
+        router.go(path);
+      } else {
+        router.go('/home');
+      }
+    },
     redirect: (context, state) {
       final authState = authBloc.state;
       final loc = state.matchedLocation;
@@ -57,11 +65,16 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       }
 
       final isAuthenticated = authState is AuthAuthenticated;
-      final isAuthRoute = loc == '/login' || loc == '/register' || loc == '/';
-
       if (!isAuthenticated) {
         return (loc == '/login' || loc == '/register') ? null : '/login';
       }
+
+      if (state.uri.scheme == 'serveeasy') {
+        final deepLinkPath = parseDeepLinkPath(state.uri.toString());
+        if (deepLinkPath != null) return deepLinkPath;
+      }
+
+      final isAuthRoute = loc == '/login' || loc == '/register' || loc == '/';
 
       if (isAuthRoute) {
         return '/home';
