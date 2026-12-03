@@ -139,7 +139,7 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
                   '\$${widget.service.price.toStringAsFixed(2)}',
                   style: AppTypography.titleMedium(context).copyWith(
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ),

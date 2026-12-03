@@ -143,6 +143,44 @@ class MockApiInterceptor extends Interceptor {
           'lng': -122.4014,
         },
       },
+      {
+        'id': 'svc-7',
+        'name': 'Interior Wall Painting',
+        'description':
+            'Low-VOC matte or satin interior painting for bedrooms, living rooms, and hallways.',
+        'category': 'Repair',
+        'price': 145.0,
+        'duration_minutes': 240,
+        'is_active': true,
+        'rating': 4.85,
+        'image_url':
+            'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=600',
+        'location': {
+          'provider_name': 'ColorCraft Painters',
+          'address': '740 Valencia St, San Francisco, CA',
+          'lat': 37.7610,
+          'lng': -122.4218,
+        },
+      },
+      {
+        'id': 'svc-8',
+        'name': 'Balcony & Garden Care',
+        'description':
+            'Pruning, soil refresh, seasonal planting, and patio pressure-wash tidy up.',
+        'category': 'Cleaning',
+        'price': 70.0,
+        'duration_minutes': 90,
+        'is_active': true,
+        'rating': 4.75,
+        'image_url':
+            'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600',
+        'location': {
+          'provider_name': 'GreenThumb Crew',
+          'address': '1900 Folsom St, San Francisco, CA',
+          'lat': 37.7672,
+          'lng': -122.4148,
+        },
+      },
     ]);
 
     final now = DateTime.now().toUtc();

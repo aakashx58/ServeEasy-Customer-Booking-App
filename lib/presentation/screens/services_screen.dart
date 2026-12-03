@@ -8,8 +8,10 @@ import '../../features/connectivity/connectivity_cubit.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_event.dart';
 import '../../features/services/service_state.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../widgets/adaptive_split_layout.dart';
+import '../widgets/floating_dock_nav.dart';
 import '../widgets/state_views.dart';
 import 'service_detail_screen.dart';
 
@@ -55,47 +57,148 @@ class _ServicesScreenState extends State<ServicesScreen> {
     }
   }
 
-  void _showPriceFilterDialog(ServiceState state) {
+  void _showSortAndFilterSheet(BuildContext context, ServiceState state) {
     double maxPrice = state.maxPrice ?? 150;
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text(AppLabel.filterByMaxPrice),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Up to \$${maxPrice.toStringAsFixed(0)}'),
-              Slider(
-                min: 40,
-                max: 200,
-                divisions: 16,
-                value: maxPrice,
-                onChanged: (v) => setDialogState(() => maxPrice = v),
+        builder: (ctx, setSheetState) {
+          final liveState = context.watch<ServiceBloc>().state;
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLabel.sortAndFilter,
+                    style: AppTypography.sectionTitle(ctx),
+                  ),
+                  const SizedBox(height: 12),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.near_me_outlined),
+                    title: const Text(AppLabel.sortByDistance),
+                    value: liveState.sortByDistance,
+                    onChanged: (_) {
+                      context
+                          .read<ServiceBloc>()
+                          .add(const ToggleSortByDistance());
+                    },
+                  ),
+                  const Divider(height: 16),
+                  Text(
+                    AppLabel.sortBy,
+                    style: AppTypography.labelLarge(ctx).copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text(AppLabel.defaultSort),
+                        selected: liveState.priceSort == ServicePriceSort.none &&
+                            !liveState.sortByDistance,
+                        onSelected: (_) {
+                          context
+                              .read<ServiceBloc>()
+                              .add(const ChangePriceSort(ServicePriceSort.none));
+                          if (liveState.sortByDistance) {
+                            context
+                                .read<ServiceBloc>()
+                                .add(const ToggleSortByDistance());
+                          }
+                        },
+                      ),
+                      ChoiceChip(
+                        label: const Text(AppLabel.priceLowToHigh),
+                        selected:
+                            liveState.priceSort == ServicePriceSort.lowToHigh,
+                        onSelected: (_) => context.read<ServiceBloc>().add(
+                              const ChangePriceSort(ServicePriceSort.lowToHigh),
+                            ),
+                      ),
+                      ChoiceChip(
+                        label: const Text(AppLabel.priceHighToLow),
+                        selected:
+                            liveState.priceSort == ServicePriceSort.highToLow,
+                        onSelected: (_) => context.read<ServiceBloc>().add(
+                              const ChangePriceSort(ServicePriceSort.highToLow),
+                            ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Text(
+                        AppLabel.filterByMaxPrice,
+                        style: AppTypography.labelLarge(ctx).copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        'Up to \$${maxPrice.toStringAsFixed(0)}',
+                        style: AppTypography.labelMedium(ctx),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    min: 40,
+                    max: 200,
+                    divisions: 16,
+                    value: maxPrice,
+                    onChanged: (v) => setSheetState(() => maxPrice = v),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            context.read<ServiceBloc>().add(
+                                  FilterServicesChanged(
+                                    category: liveState.category,
+                                  ),
+                                );
+                            context.read<ServiceBloc>().add(
+                                  const ChangePriceSort(ServicePriceSort.none),
+                                );
+                            Navigator.pop(ctx);
+                          },
+                          child: const Text(AppLabel.clear),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () {
+                            context.read<ServiceBloc>().add(
+                                  FilterServicesChanged(
+                                    category: liveState.category,
+                                    minPrice: 0,
+                                    maxPrice: maxPrice,
+                                  ),
+                                );
+                            Navigator.pop(ctx);
+                          },
+                          child: const Text(AppLabel.apply),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                context.read<ServiceBloc>().add(
-                      const FilterServicesChanged(),
-                    );
-                Navigator.pop(ctx);
-              },
-              child: const Text(AppLabel.clear),
             ),
-            FilledButton(
-              onPressed: () {
-                context.read<ServiceBloc>().add(
-                      FilterServicesChanged(minPrice: 0, maxPrice: maxPrice),
-                    );
-                Navigator.pop(ctx);
-              },
-              child: const Text(AppLabel.apply),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -107,43 +210,6 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppLabel.servicesTitle),
-        actions: [
-          BlocBuilder<ServiceBloc, ServiceState>(
-            builder: (context, state) {
-              return Row(
-                children: [
-                  Semantics(
-                    label: AppLabel.sortByDistance,
-                    button: true,
-                    child: IconButton(
-                      icon: Icon(
-                        state.sortByDistance
-                            ? Icons.near_me
-                            : Icons.near_me_outlined,
-                        color: state.sortByDistance
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
-                      ),
-                      tooltip: AppLabel.sortByDistance,
-                      onPressed: () => context
-                          .read<ServiceBloc>()
-                          .add(const ToggleSortByDistance()),
-                    ),
-                  ),
-                  Semantics(
-                    label: AppLabel.filterByPrice,
-                    button: true,
-                    child: IconButton(
-                      icon: const Icon(Icons.tune),
-                      tooltip: AppLabel.filterByPrice,
-                      onPressed: () => _showPriceFilterDialog(state),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
       ),
       body: BlocListener<ServiceBloc, ServiceState>(
         listenWhen: (prev, curr) =>
@@ -168,33 +234,73 @@ class _ServicesScreenState extends State<ServicesScreen> {
   }
 
   Widget _buildMasterList(bool isOffline) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: TextField(
-            controller: _searchController,
-            decoration: InputDecoration(
-              hintText: AppLabel.searchServicesHint,
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? Semantics(
-                      label: AppLabel.clearSearch,
-                      button: true,
-                      child: IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          context
-                              .read<ServiceBloc>()
-                              .add(const SearchServicesChanged(''));
-                        },
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: AppLabel.searchServicesHint,
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? Semantics(
+                            label: AppLabel.clearSearch,
+                            button: true,
+                            child: IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                                context
+                                    .read<ServiceBloc>()
+                                    .add(const SearchServicesChanged(''));
+                              },
+                            ),
+                          )
+                        : null,
+                  ),
+                  onChanged: (q) =>
+                      context.read<ServiceBloc>().add(SearchServicesChanged(q)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              BlocBuilder<ServiceBloc, ServiceState>(
+                builder: (context, state) {
+                  final hasActiveSortOrFilter = state.sortByDistance ||
+                      state.priceSort != ServicePriceSort.none ||
+                      state.maxPrice != null;
+                  return Semantics(
+                    label: AppLabel.sortAndFilter,
+                    button: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      onTap: () => _showSortAndFilterSheet(context, state),
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: hasActiveSortOrFilter
+                              ? theme.colorScheme.primaryContainer
+                              : theme.colorScheme.surfaceContainerHighest,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                        child: Icon(
+                          Icons.tune_rounded,
+                          color: hasActiveSortOrFilter
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    )
-                  : null,
-            ),
-            onChanged: (q) =>
-                context.read<ServiceBloc>().add(SearchServicesChanged(q)),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
         BlocBuilder<ServiceBloc, ServiceState>(
@@ -266,7 +372,12 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 },
                 child: ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    FloatingDockNav.bottomClearance(context),
+                  ),
                   itemCount:
                       state.services.length + (state.isLoadingMore ? 1 : 0),
                   itemBuilder: (context, index) {
@@ -396,7 +507,7 @@ class _ServiceCard extends StatelessWidget {
                         Text(
                           '\$${service.price.toStringAsFixed(0)}',
                           style: AppTypography.titleSmall(context).copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

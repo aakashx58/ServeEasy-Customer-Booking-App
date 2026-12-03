@@ -9,6 +9,7 @@ import 'core/platform/keychain_channel.dart';
 import 'core/platform/location_channel.dart';
 import 'core/platform/push_channel.dart';
 import 'core/router/app_router.dart';
+import 'data/models/booking_model.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/booking_repository.dart';
 import 'data/repositories/service_repository.dart';
@@ -51,6 +52,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
 
   StreamSubscription<String>? _deepLinkSub;
   StreamSubscription<String>? _tokenSub;
+  StreamSubscription<BookingStatusEvent>? _wsNotificationSub;
   String? _pendingDeepLinkPath;
 
   @override
@@ -98,6 +100,14 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
     _tokenSub = _pushChannel.deviceTokens.listen(
       _authRepository.registerPushToken,
     );
+    _wsNotificationSub = _wsClient.events.listen((event) {
+      _pushChannel.showNotification(
+        title: 'Booking ${event.status.displayLabel}',
+        body:
+            'Booking #${event.bookingId} is now ${event.status.displayLabel}.',
+        bookingId: event.bookingId,
+      );
+    });
     _pushChannel.checkInitialLaunchPayloads();
   }
 
@@ -115,6 +125,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
   void dispose() {
     _deepLinkSub?.cancel();
     _tokenSub?.cancel();
+    _wsNotificationSub?.cancel();
     _pushChannel.dispose();
     _wsClient.dispose();
     _dioClient.mockApi?.dispose();

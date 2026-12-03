@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../data/models/service_model.dart';
+import 'service_event.dart';
 
 enum ServiceStatus { initial, loading, loaded, empty, error }
 
@@ -16,6 +17,7 @@ class ServiceState extends Equatable {
     this.minPrice,
     this.maxPrice,
     this.sortByDistance = false,
+    this.priceSort = ServicePriceSort.none,
     this.userLat,
     this.userLng,
     this.errorMessage,
@@ -33,6 +35,7 @@ class ServiceState extends Equatable {
   final double? minPrice;
   final double? maxPrice;
   final bool sortByDistance;
+  final ServicePriceSort priceSort;
   final double? userLat;
   final double? userLng;
   final String? errorMessage;
@@ -51,6 +54,7 @@ class ServiceState extends Equatable {
     double? maxPrice,
     bool clearPriceFilter = false,
     bool? sortByDistance,
+    ServicePriceSort? priceSort,
     double? userLat,
     double? userLng,
     String? errorMessage,
@@ -69,6 +73,7 @@ class ServiceState extends Equatable {
       minPrice: clearPriceFilter ? null : (minPrice ?? this.minPrice),
       maxPrice: clearPriceFilter ? null : (maxPrice ?? this.maxPrice),
       sortByDistance: sortByDistance ?? this.sortByDistance,
+      priceSort: priceSort ?? this.priceSort,
       userLat: userLat ?? this.userLat,
       userLng: userLng ?? this.userLng,
       errorMessage: errorMessage,
@@ -91,6 +96,7 @@ class ServiceState extends Equatable {
     minPrice,
     maxPrice,
     sortByDistance,
+    priceSort,
     userLat,
     userLng,
     errorMessage,

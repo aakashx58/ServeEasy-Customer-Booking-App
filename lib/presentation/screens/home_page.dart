@@ -7,6 +7,7 @@ import '../../features/connectivity/connectivity_cubit.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_event.dart';
 import '../widgets/adaptive_split_layout.dart';
+import '../widgets/floating_dock_nav.dart';
 import '../widgets/state_views.dart';
 import 'bookings_screen.dart';
 import 'dashboard_screen.dart';
@@ -32,30 +33,30 @@ class _HomePageState extends State<HomePage> {
     _selectedIndex = widget.initialIndex;
   }
 
-  static const _destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.home_outlined),
-      selectedIcon: Icon(Icons.home),
+  static const _dockItems = [
+    DockNavItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
       label: AppLabel.navHome,
     ),
-    NavigationDestination(
-      icon: Icon(Icons.home_repair_service_outlined),
-      selectedIcon: Icon(Icons.home_repair_service),
+    DockNavItem(
+      icon: Icons.home_repair_service_outlined,
+      selectedIcon: Icons.home_repair_service_rounded,
       label: AppLabel.navServices,
     ),
-    NavigationDestination(
-      icon: Icon(Icons.map_outlined),
-      selectedIcon: Icon(Icons.map),
+    DockNavItem(
+      icon: Icons.map_outlined,
+      selectedIcon: Icons.map_rounded,
       label: AppLabel.navNearby,
     ),
-    NavigationDestination(
-      icon: Icon(Icons.calendar_month_outlined),
-      selectedIcon: Icon(Icons.calendar_month),
+    DockNavItem(
+      icon: Icons.calendar_month_outlined,
+      selectedIcon: Icons.calendar_month_rounded,
       label: AppLabel.navBookings,
     ),
-    NavigationDestination(
-      icon: Icon(Icons.person_outline),
-      selectedIcon: Icon(Icons.person),
+    DockNavItem(
+      icon: Icons.person_outline_rounded,
+      selectedIcon: Icons.person_rounded,
       label: AppLabel.navProfile,
     ),
   ];
@@ -96,6 +97,7 @@ class _HomePageState extends State<HomePage> {
             .add(const LoadBookings(isOffline: false, refresh: true));
       },
       child: Scaffold(
+        extendBody: !isTablet,
         body: Column(
           children: [
             if (!isOnline) const SafeArea(bottom: false, child: OfflineBanner()),
@@ -108,33 +110,15 @@ class _HomePageState extends State<HomePage> {
                           onDestinationSelected: (i) =>
                               setState(() => _selectedIndex = i),
                           labelType: NavigationRailLabelType.all,
-                          destinations: const [
-                            NavigationRailDestination(
-                              icon: Icon(Icons.home_outlined),
-                              selectedIcon: Icon(Icons.home),
-                              label: Text(AppLabel.navHome),
-                            ),
-                            NavigationRailDestination(
-                              icon: Icon(Icons.home_repair_service_outlined),
-                              selectedIcon: Icon(Icons.home_repair_service),
-                              label: Text(AppLabel.navServices),
-                            ),
-                            NavigationRailDestination(
-                              icon: Icon(Icons.map_outlined),
-                              selectedIcon: Icon(Icons.map),
-                              label: Text(AppLabel.navNearby),
-                            ),
-                            NavigationRailDestination(
-                              icon: Icon(Icons.calendar_month_outlined),
-                              selectedIcon: Icon(Icons.calendar_month),
-                              label: Text(AppLabel.navBookings),
-                            ),
-                            NavigationRailDestination(
-                              icon: Icon(Icons.person_outline),
-                              selectedIcon: Icon(Icons.person),
-                              label: Text(AppLabel.navProfile),
-                            ),
-                          ],
+                          destinations: _dockItems
+                              .map(
+                                (item) => NavigationRailDestination(
+                                  icon: Icon(item.icon),
+                                  selectedIcon: Icon(item.selectedIcon),
+                                  label: Text(item.label),
+                                ),
+                              )
+                              .toList(),
                         ),
                         const VerticalDivider(width: 1),
                         Expanded(child: _currentBody()),
@@ -146,11 +130,10 @@ class _HomePageState extends State<HomePage> {
         ),
         bottomNavigationBar: isTablet
             ? null
-            : NavigationBar(
+            : FloatingDockNav(
                 selectedIndex: _selectedIndex,
-                onDestinationSelected: (i) =>
-                    setState(() => _selectedIndex = i),
-                destinations: _destinations,
+                items: _dockItems,
+                onSelected: (i) => setState(() => _selectedIndex = i),
               ),
       ),
     );

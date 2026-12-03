@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../data/models/service_model.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 
 /// Embeds the native Swift MapKit `UiKitView` on iOS and an OpenStreetMap
@@ -15,11 +16,13 @@ class NativeNearbyMap extends StatefulWidget {
     required this.centerLat,
     required this.centerLng,
     required this.onProviderTapped,
+    this.selectedServiceId,
   });
 
   final List<ServiceModel> services;
   final double centerLat;
   final double centerLng;
+  final String? selectedServiceId;
   final ValueChanged<String> onProviderTapped;
 
   @override
@@ -29,6 +32,14 @@ class NativeNearbyMap extends StatefulWidget {
 class _NativeNearbyMapState extends State<NativeNearbyMap> {
   MethodChannel? _channel;
   final MapController _androidMapController = MapController();
+
+  LatLng _initialCenter() {
+    if (widget.services.isNotEmpty) {
+      final first = widget.services.first;
+      return LatLng(first.location.lat, first.location.lng);
+    }
+    return LatLng(widget.centerLat, widget.centerLng);
+  }
 
   @override
   void didUpdateWidget(covariant NativeNearbyMap oldWidget) {
@@ -40,13 +51,28 @@ class _NativeNearbyMapState extends State<NativeNearbyMap> {
       _channel!.invokeMethod<void>('updateProviders', _creationParams());
     }
 
-    if (defaultTargetPlatform == TargetPlatform.android &&
-        (oldWidget.centerLat != widget.centerLat ||
-            oldWidget.centerLng != widget.centerLng)) {
-      _androidMapController.move(
-        LatLng(widget.centerLat, widget.centerLng),
-        13.5,
-      );
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      if (oldWidget.selectedServiceId != widget.selectedServiceId &&
+          widget.selectedServiceId != null) {
+        final selected = widget.services
+            .where((s) => s.id == widget.selectedServiceId)
+            .firstOrNull;
+        if (selected != null) {
+          _androidMapController.move(
+            LatLng(selected.location.lat, selected.location.lng),
+            14.5,
+          );
+          return;
+        }
+      }
+
+      if (oldWidget.centerLat != widget.centerLat ||
+          oldWidget.centerLng != widget.centerLng) {
+        _androidMapController.move(
+          LatLng(widget.centerLat, widget.centerLng),
+          13.5,
+        );
+      }
     }
   }
 
@@ -56,19 +82,22 @@ class _NativeNearbyMapState extends State<NativeNearbyMap> {
     super.dispose();
   }
 
-  Map<String, dynamic> _creationParams() => {
-        'centerLat': widget.centerLat,
-        'centerLng': widget.centerLng,
-        'providers': widget.services
-            .map((s) => {
-                  'id': s.id,
-                  'title': s.location.providerName,
-                  'subtitle': '${s.name} • \$${s.price.toStringAsFixed(0)}',
-                  'lat': s.location.lat,
-                  'lng': s.location.lng,
-                })
-            .toList(),
-      };
+  Map<String, dynamic> _creationParams() {
+    final center = _initialCenter();
+    return {
+      'centerLat': center.latitude,
+      'centerLng': center.longitude,
+      'providers': widget.services
+          .map((s) => {
+                'id': s.id,
+                'title': s.location.providerName,
+                'subtitle': '${s.name} • \$${s.price.toStringAsFixed(0)}',
+                'lat': s.location.lat,
+                'lng': s.location.lng,
+              })
+          .toList(),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +126,7 @@ class _NativeNearbyMapState extends State<NativeNearbyMap> {
       return FlutterMap(
         mapController: _androidMapController,
         options: MapOptions(
-          initialCenter: LatLng(widget.centerLat, widget.centerLng),
+          initialCenter: _initialCenter(),
           initialZoom: 13.5,
         ),
         children: [
@@ -123,26 +152,63 @@ class _NativeNearbyMapState extends State<NativeNearbyMap> {
                   ),
                 ),
               ),
-              // Service provider pins
-              ...widget.services.map(
-                (service) => Marker(
+              // Labeled service provider pins
+              ...widget.services.map((service) {
+                final isSelected = service.id == widget.selectedServiceId;
+                return Marker(
                   point: LatLng(service.location.lat, service.location.lng),
-                  width: 44,
-                  height: 44,
+                  width: 140,
+                  height: 62,
+                  alignment: Alignment.topCenter,
                   child: Semantics(
                     label: service.location.providerName,
                     button: true,
                     child: GestureDetector(
                       onTap: () => widget.onProviderTapped(service.id),
-                      child: Icon(
-                        Icons.location_on_rounded,
-                        size: 38,
-                        color: theme.colorScheme.primary,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.surface,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusFull),
+                              border: Border.all(
+                                color: theme.colorScheme.primary,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              '\$${service.price.toStringAsFixed(0)} • ${service.location.providerName}',
+                              style: AppTypography.labelSmall(context).copyWith(
+                                color: isSelected
+                                    ? theme.colorScheme.onPrimary
+                                    : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          Icon(
+                            Icons.location_on_rounded,
+                            size: isSelected ? 34 : 28,
+                            color: isSelected
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.secondary,
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              }),
             ],
           ),
         ],

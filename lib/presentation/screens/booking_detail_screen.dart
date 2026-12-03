@@ -9,8 +9,8 @@ import '../../features/bookings/bookings_bloc.dart';
 import '../../features/bookings/bookings_event.dart';
 import '../../features/bookings/bookings_state.dart';
 import '../../features/connectivity/connectivity_cubit.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
+import '../widgets/booking_status_badge.dart';
 
 class BookingDetailScreen extends StatelessWidget {
   const BookingDetailScreen({super.key, required this.bookingId});
@@ -91,7 +91,7 @@ class BookingDetailContent extends StatelessWidget {
                           style: AppTypography.sectionTitle(context),
                         ),
                       ),
-                      _StatusChip(status: booking.status),
+                      BookingStatusBadge(status: booking.status),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -102,7 +102,7 @@ class BookingDetailContent extends StatelessWidget {
                   Text(
                     '\$${booking.price.toStringAsFixed(2)}',
                     style: AppTypography.titleMedium(context).copyWith(
-                      color: theme.colorScheme.primary,
+                      color: theme.colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -256,35 +256,6 @@ class _StatusTimeline extends StatelessWidget {
           ),
         );
       }),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final BookingStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    final color = switch (status) {
-      BookingStatus.pending => colors.warning,
-      BookingStatus.confirmed => theme.colorScheme.primary,
-      BookingStatus.inProgress => theme.colorScheme.secondary,
-      BookingStatus.completed => colors.success,
-      BookingStatus.cancelled => theme.colorScheme.error,
-    };
-    return Chip(
-      label: Text(
-        status.displayLabel,
-        style: AppTypography.labelMedium(context).copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      side: BorderSide(color: color.withValues(alpha: 0.4)),
     );
   }
 }

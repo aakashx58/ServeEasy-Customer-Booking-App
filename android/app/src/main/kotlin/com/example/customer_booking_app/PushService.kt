@@ -2,8 +2,14 @@ package com.example.customer_booking_app
 
 import android.Manifest
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -11,10 +17,11 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/// Android push-permission and `serveeasy://` deep-link bridge matching iOS `AppDelegate`.
+/// Android notification popup, permission, and `serveeasy://` deep-link bridge.
 class PushService(private val activity: Activity) : MethodChannel.MethodCallHandler {
     companion object {
         const val CHANNEL_NAME = "com.serveeasy/push"
+        const val NOTIFICATION_CHANNEL_ID = "serveeasy_bookings"
         const val REQUEST_NOTIFICATION_PERMISSION = 4102
     }
 
@@ -23,6 +30,7 @@ class PushService(private val activity: Activity) : MethodChannel.MethodCallHand
     private var pendingPermissionResult: MethodChannel.Result? = null
 
     fun register(messenger: BinaryMessenger, initialIntent: Intent?) {
+        createNotificationChannel()
         handleIntent(initialIntent)
         channel = MethodChannel(messenger, CHANNEL_NAME).apply {
             setMethodCallHandler(this@PushService)
@@ -71,8 +79,79 @@ class PushService(private val activity: Activity) : MethodChannel.MethodCallHand
             "consumeInitialNotification" -> {
                 result.success(null)
             }
+            "showNotification" -> {
+                val title = call.argument<String>("title") ?: "ServeEasy"
+                val body = call.argument<String>("body") ?: ""
+                val bookingId = call.argument<String>("booking_id") ?: ""
+                showLocalNotification(title, body, bookingId)
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager =
+                activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channel = NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                "Booking Updates",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Live booking confirmations and status updates"
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    private fun showLocalNotification(title: String, body: String, bookingId: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val manager =
+            activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val deepLinkIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("serveeasy://bookings/$bookingId"),
+            activity,
+            MainActivity::class.java
+        ).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            activity,
+            bookingId.hashCode(),
+            deepLinkIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(activity, NOTIFICATION_CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(activity)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setDefaults(Notification.DEFAULT_ALL)
+        }
+
+        val notification = builder
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        manager.notify(bookingId.hashCode(), notification)
     }
 
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {

@@ -41,6 +41,25 @@ class PushChannel {
     }
   }
 
+  Future<void> showNotification({
+    required String title,
+    required String body,
+    required String bookingId,
+  }) async {
+    if (!_isMobile) return;
+    try {
+      await _channel.invokeMethod<void>('showNotification', {
+        'title': title,
+        'body': body,
+        'booking_id': bookingId,
+      });
+    } on PlatformException catch (e) {
+      AppLogger.w('showNotification failed: ${e.code}');
+    } on MissingPluginException {
+      // Ignored on unsupported hosts
+    }
+  }
+
   Future<void> checkInitialLaunchPayloads() async {
     if (!_isMobile) return;
     try {

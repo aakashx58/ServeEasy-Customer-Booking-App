@@ -9,6 +9,7 @@ import '../../features/services/service_bloc.dart';
 import '../../features/services/service_state.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../widgets/floating_dock_nav.dart';
 import '../widgets/native_nearby_map.dart';
 
 class NearbyMapScreen extends StatefulWidget {
@@ -118,6 +119,8 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                 services: activeServices,
                 centerLat: _center.lat,
                 centerLng: _center.lng,
+                selectedServiceId: _selectedServiceId ??
+                    (activeServices.isNotEmpty ? activeServices.first.id : null),
                 onProviderTapped: (serviceId) {
                   final idx =
                       activeServices.indexWhere((s) => s.id == serviceId);
@@ -169,10 +172,10 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Material(
-                        elevation: 2,
+                        elevation: 0,
                         borderRadius:
                             BorderRadius.circular(AppSpacing.radiusFull),
-                        color: theme.colorScheme.surface.withValues(alpha: 0.94),
+                        color: theme.colorScheme.surfaceContainerHighest,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -206,7 +209,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                   left: 16,
                   right: 16,
                   child: Material(
-                    elevation: 2,
+                    elevation: 0,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     color: theme.colorScheme.errorContainer,
                     child: Padding(
@@ -226,7 +229,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                 Positioned(
                   left: 0,
                   right: 0,
-                  bottom: 16,
+                  bottom: FloatingDockNav.bottomClearance(context),
                   height: 136,
                   child: PageView.builder(
                     controller: _cardController,
@@ -276,12 +279,12 @@ class _NearbyProviderCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 10),
       child: Card(
-        elevation: isSelected ? 4 : 1,
+        elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           side: isSelected
               ? BorderSide(color: theme.colorScheme.primary, width: 1.5)
-              : BorderSide.none,
+              : BorderSide(color: theme.colorScheme.outlineVariant),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -348,7 +351,7 @@ class _NearbyProviderCard extends StatelessWidget {
                     Text(
                       '\$${service.price.toStringAsFixed(0)}',
                       style: AppTypography.titleSmall(context).copyWith(
-                        color: theme.colorScheme.primary,
+                        color: theme.colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -46,3 +46,13 @@ class FilterServicesChanged extends ServiceEvent {
 class ToggleSortByDistance extends ServiceEvent {
   const ToggleSortByDistance();
 }
+
+enum ServicePriceSort { none, lowToHigh, highToLow }
+
+class ChangePriceSort extends ServiceEvent {
+  const ChangePriceSort(this.sort);
+  final ServicePriceSort sort;
+
+  @override
+  List<Object?> get props => [sort];
+}

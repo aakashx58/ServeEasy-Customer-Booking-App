@@ -8,6 +8,8 @@ import '../../presentation/screens/booking_detail_screen.dart';
 import '../../presentation/screens/create_booking_screen.dart';
 import '../../presentation/screens/home_page.dart';
 import '../../presentation/screens/login_screen.dart';
+import '../../presentation/screens/notifications_screen.dart';
+import '../../presentation/screens/providers_screen.dart';
 import '../../presentation/screens/register_screen.dart';
 import '../../presentation/screens/service_detail_screen.dart';
 import '../../presentation/screens/splash_screen.dart';
@@ -101,6 +103,14 @@ GoRouter createAppRouter(AuthBloc authBloc) {
           final id = state.pathParameters['id'] ?? '';
           return BookingDetailScreen(bookingId: id);
         },
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/providers',
+        builder: (context, state) => const ProvidersScreen(),
       ),
     ],
   );

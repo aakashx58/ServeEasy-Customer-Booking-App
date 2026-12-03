@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/platform/keychain_channel.dart';
 import '../../core/platform/location_channel.dart';
+import '../../data/models/service_model.dart';
 import '../../data/repositories/service_repository.dart';
 import 'service_event.dart';
 import 'service_state.dart';
@@ -17,6 +18,7 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
     on<SearchServicesChanged>(_onSearchChanged);
     on<FilterServicesChanged>(_onFilterChanged);
     on<ToggleSortByDistance>(_onToggleSortByDistance);
+    on<ChangePriceSort>(_onChangePriceSort);
   }
 
   final ServiceRepository _repository;
@@ -43,12 +45,11 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
         isOffline: event.isOffline,
       );
 
+      final items = _applyPriceSort(result.items, state.priceSort);
       emit(
         state.copyWith(
-          status: result.items.isEmpty
-              ? ServiceStatus.empty
-              : ServiceStatus.loaded,
-          services: result.items,
+          status: items.isEmpty ? ServiceStatus.empty : ServiceStatus.loaded,
+          services: items,
           page: 1,
           hasMore: result.hasMore,
           fromCache: result.fromCache,
@@ -142,6 +143,7 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
       emit(
         state.copyWith(
           sortByDistance: true,
+          priceSort: ServicePriceSort.none,
           userLat: coords.lat,
           userLng: coords.lng,
           clearLocationWarning: true,
@@ -151,5 +153,33 @@ class ServiceBloc extends Bloc<ServiceEvent, ServiceState> {
     } on PlatformBridgeException catch (e) {
       emit(state.copyWith(sortByDistance: false, locationWarning: e.message));
     }
+  }
+
+  void _onChangePriceSort(
+    ChangePriceSort event,
+    Emitter<ServiceState> emit,
+  ) {
+    final sorted = _applyPriceSort(state.services, event.sort);
+    emit(
+      state.copyWith(
+        priceSort: event.sort,
+        sortByDistance: event.sort != ServicePriceSort.none
+            ? false
+            : state.sortByDistance,
+        services: sorted,
+      ),
+    );
+  }
+
+  List<ServiceModel> _applyPriceSort(
+    List<ServiceModel> items,
+    ServicePriceSort sort,
+  ) {
+    if (sort == ServicePriceSort.none) return items;
+    final copy = List<ServiceModel>.from(items);
+    copy.sort((a, b) => sort == ServicePriceSort.lowToHigh
+        ? a.price.compareTo(b.price)
+        : b.price.compareTo(a.price));
+    return copy;
   }
 }

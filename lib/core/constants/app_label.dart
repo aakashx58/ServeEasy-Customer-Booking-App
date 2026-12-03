@@ -24,6 +24,8 @@ class AppLabel {
       'Find top-rated professionals on the live map';
   static const openMap = 'Open Map';
   static const recenterMap = 'Recenter on my location';
+  static const notifications = 'Notifications';
+  static const noNotificationsYet = 'No booking updates yet.';
 
   // Auth
   static const welcomeTitle = 'Welcome to ServeEasy';
@@ -49,6 +51,11 @@ class AppLabel {
   static const sortByDistance = 'Sort by distance';
   static const filterByPrice = 'Filter by price';
   static const filterByMaxPrice = 'Filter by Max Price';
+  static const sortAndFilter = 'Sort & Filter';
+  static const sortBy = 'Sort by';
+  static const defaultSort = 'Recommended';
+  static const priceLowToHigh = 'Price: Low to High';
+  static const priceHighToLow = 'Price: High to Low';
   static const clear = 'Clear';
   static const apply = 'Apply';
   static const unavailable = 'Unavailable';

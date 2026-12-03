@@ -7,10 +7,11 @@ import '../../features/bookings/bookings_bloc.dart';
 import '../../features/bookings/bookings_event.dart';
 import '../../features/bookings/bookings_state.dart';
 import '../../features/connectivity/connectivity_cubit.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../widgets/adaptive_split_layout.dart';
+import '../widgets/booking_status_badge.dart';
+import '../widgets/floating_dock_nav.dart';
 import '../widgets/state_views.dart';
 import 'booking_detail_screen.dart';
 
@@ -51,14 +52,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
                   indicator: BoxDecoration(
                     color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.colorScheme.onSurface
-                            .withValues(alpha: 0.06),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
                   ),
                   labelColor: theme.colorScheme.primary,
                   unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
@@ -174,7 +167,12 @@ class _BookingTabList extends StatelessWidget {
             );
       },
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          FloatingDockNav.bottomClearance(context),
+        ),
         itemCount: bookings.length,
         itemBuilder: (context, index) {
           final booking = bookings[index];
@@ -194,27 +192,9 @@ class _BookingCard extends StatelessWidget {
   final BookingModel booking;
   final VoidCallback onTap;
 
-  Color _statusColor(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = AppColors.of(context);
-    switch (booking.status) {
-      case BookingStatus.pending:
-        return colors.warning;
-      case BookingStatus.confirmed:
-        return theme.colorScheme.primary;
-      case BookingStatus.inProgress:
-        return theme.colorScheme.secondary;
-      case BookingStatus.completed:
-        return colors.success;
-      case BookingStatus.cancelled:
-        return theme.colorScheme.error;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final statusColor = _statusColor(context);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -238,24 +218,7 @@ class _BookingCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.14),
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.radiusFull),
-                    ),
-                    child: Text(
-                      booking.status.displayLabel,
-                      style: AppTypography.labelSmall(context).copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  BookingStatusBadge(status: booking.status),
                 ],
               ),
               const SizedBox(height: 6),
@@ -280,50 +243,40 @@ class _BookingCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      size: 14,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      booking.date,
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 14,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    booking.date,
+                    style: AppTypography.labelMedium(context),
+                  ),
+                  const SizedBox(width: 12),
+                  Icon(
+                    Icons.schedule_outlined,
+                    size: 14,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      booking.slotLabel,
                       style: AppTypography.labelMedium(context),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(width: 12),
-                    Icon(
-                      Icons.schedule_outlined,
-                      size: 14,
-                      color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                  Text(
+                    '\$${booking.price.toStringAsFixed(0)}',
+                    style: AppTypography.titleSmall(context).copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
                     ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        booking.slotLabel,
-                        style: AppTypography.labelMedium(context),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      '\$${booking.price.toStringAsFixed(0)}',
-                      style: AppTypography.titleSmall(context).copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),

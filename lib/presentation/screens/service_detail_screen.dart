@@ -94,7 +94,7 @@ class ServiceDetailContent extends StatelessWidget {
           Text(
             '\$${service.price.toStringAsFixed(2)} • ${service.durationMinutes} mins',
             style: AppTypography.titleMedium(context).copyWith(
-              color: theme.colorScheme.primary,
+              color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),
           ),

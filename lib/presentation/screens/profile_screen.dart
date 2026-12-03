@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../core/config/app_config.dart';
 import '../../core/constants/app_label.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_event.dart';
@@ -12,6 +11,7 @@ import '../../features/theme/theme_cubit.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../widgets/floating_dock_nav.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -32,7 +32,12 @@ class ProfileScreen extends StatelessWidget {
               : 'S';
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              FloatingDockNav.bottomClearance(context),
+            ),
             children: [
               // Hero Header Card
               Container(
@@ -144,39 +149,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // Environment & Security Section
-              Text(
-                AppLabel.securityAndEnv,
-                style: AppTypography.labelLarge(context).copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: [
-                    _ProfileTile(
-                      icon: Icons.cloud_outlined,
-                      iconColor: theme.colorScheme.primary,
-                      title: AppLabel.apiEnvironment,
-                      subtitle:
-                          '${AppConfig.environment.name.toUpperCase()} • '
-                          '${AppConfig.useMockApi ? AppLabel.mockApiLabel : AppConfig.apiBaseUrl}',
-                    ),
-                    const Divider(height: 1),
-                    _ProfileTile(
-                      icon: Icons.security_outlined,
-                      iconColor: colors.success,
-                      title: AppLabel.tokenStorage,
-                      subtitle: AppLabel.keychainSubtitle,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // App Info Section
+              // App Info & Appearance Section
               Text(
                 AppLabel.preferences,
                 style: AppTypography.labelLarge(context).copyWith(
@@ -188,67 +161,75 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: theme.colorScheme.primary
-                                      .withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(
-                                    AppSpacing.radiusSm,
-                                  ),
-                                ),
-                                child: Icon(
-                                  Icons.dark_mode_outlined,
-                                  color: theme.colorScheme.primary,
-                                  size: 20,
-                                ),
+                    BlocBuilder<ThemeCubit, ThemeMode>(
+                      builder: (context, mode) {
+                        return ListTile(
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusSm,
                               ),
-                              const SizedBox(width: 14),
-                              Text(
-                                AppLabel.appearance,
-                                style: AppTypography.cardTitle(context),
-                              ),
-                            ],
+                            ),
+                            child: Icon(
+                              mode == ThemeMode.dark
+                                  ? Icons.dark_mode_outlined
+                                  : mode == ThemeMode.light
+                                      ? Icons.light_mode_outlined
+                                      : Icons.brightness_auto_outlined,
+                              color: theme.colorScheme.primary,
+                              size: 20,
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          BlocBuilder<ThemeCubit, ThemeMode>(
-                            builder: (context, mode) {
-                              return SizedBox(
-                                width: double.infinity,
-                                child: SegmentedButton<ThemeMode>(
-                                  segments: const [
-                                    ButtonSegment(
-                                      value: ThemeMode.system,
-                                      label: Text(AppLabel.themeSystem),
-                                    ),
-                                    ButtonSegment(
-                                      value: ThemeMode.light,
-                                      label: Text(AppLabel.themeLight),
-                                    ),
-                                    ButtonSegment(
-                                      value: ThemeMode.dark,
-                                      label: Text(AppLabel.themeDark),
-                                    ),
-                                  ],
-                                  selected: {mode},
-                                  onSelectionChanged: (selection) {
+                          title: Text(
+                            AppLabel.appearance,
+                            style: AppTypography.cardTitle(context),
+                          ),
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusMd),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<ThemeMode>(
+                                value: mode,
+                                isDense: true,
+                                borderRadius: BorderRadius.circular(
+                                  AppSpacing.radiusMd,
+                                ),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: ThemeMode.system,
+                                    child: Text(AppLabel.themeSystem),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: ThemeMode.light,
+                                    child: Text(AppLabel.themeLight),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: ThemeMode.dark,
+                                    child: Text(AppLabel.themeDark),
+                                  ),
+                                ],
+                                onChanged: (selected) {
+                                  if (selected != null) {
                                     context
                                         .read<ThemeCubit>()
-                                        .setThemeMode(selection.first);
-                                  },
-                                ),
-                              );
-                            },
+                                        .setThemeMode(selected);
+                                  }
+                                },
+                              ),
+                            ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const Divider(height: 1),
                     _ProfileTile(

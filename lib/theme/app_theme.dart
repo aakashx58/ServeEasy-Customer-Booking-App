@@ -39,7 +39,9 @@ ThemeData _buildTheme(AppColors colors, Brightness brightness) {
       scrolledUnderElevation: 1,
     ),
     cardTheme: CardThemeData(
-      elevation: 1,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      color: colorScheme.surfaceContainerHighest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       ),

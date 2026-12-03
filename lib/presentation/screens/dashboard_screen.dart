@@ -6,12 +6,15 @@ import '../../core/constants/app_label.dart';
 import '../../data/models/service_model.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_state.dart';
+import '../../features/bookings/bookings_bloc.dart';
+import '../../features/bookings/bookings_state.dart';
 import '../../features/connectivity/connectivity_cubit.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_event.dart';
 import '../../features/services/service_state.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../widgets/floating_dock_nav.dart';
 import '../widgets/state_views.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -46,25 +49,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final authState = context.watch<AuthBloc>().state;
     final userName =
         authState is AuthAuthenticated ? authState.user.name : AppLabel.guest;
+    final upcomingCount =
+        context.watch<BookingsBloc>().state.upcoming.length;
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Hi, $userName',
-              style: AppTypography.titleMedium(context)
-                  .copyWith(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              AppLabel.welcomeSubtitle,
-              style: AppTypography.labelSmall(context).copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+        title: Text(
+          'Hi, $userName',
+          style: AppTypography.titleMedium(context)
+              .copyWith(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          Semantics(
+            label: AppLabel.notifications,
+            button: true,
+            child: IconButton(
+              tooltip: AppLabel.notifications,
+              onPressed: () => context.push('/notifications'),
+              icon: Badge(
+                isLabelVisible: upcomingCount > 0,
+                label: Text('$upcomingCount'),
+                child: const Icon(Icons.notifications_outlined),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       body: BlocBuilder<ServiceBloc, ServiceState>(
         builder: (context, state) {
@@ -91,8 +100,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
 
           final featured = activeServices.take(3).toList();
-          final popular = activeServices.toList()
-            ..sort((a, b) => b.rating.compareTo(a.rating));
+          final featuredProviders = activeServices.take(5).toList();
+          final popular = (activeServices.toList()
+                ..sort((a, b) => b.rating.compareTo(a.rating)))
+              .take(5)
+              .toList();
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -101,7 +113,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   );
             },
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.fromLTRB(
+                0,
+                12,
+                0,
+                FloatingDockNav.bottomClearance(context),
+              ),
               children: [
                 // Featured Carousel
                 Padding(
@@ -245,16 +262,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
 
-                // Featured Providers List
+                // Featured Providers List (5 on Home + See All)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    AppLabel.featuredProviders,
-                    style: AppTypography.sectionTitle(context),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          AppLabel.featuredProviders,
+                          style: AppTypography.sectionTitle(context),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => context.push('/providers'),
+                        child: const Text(AppLabel.seeAll),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 8),
-                ...featured.map(
+                ...featuredProviders.map(
                   (service) => Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -280,7 +307,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         trailing: Text(
                           '\$${service.price.toStringAsFixed(0)}',
                           style: AppTypography.titleSmall(context).copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -460,7 +487,7 @@ class _PopularServiceCard extends StatelessWidget {
                         Text(
                           '\$${service.price.toStringAsFixed(0)}',
                           style: AppTypography.titleSmall(context).copyWith(
-                            color: theme.colorScheme.primary,
+                            color: theme.colorScheme.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

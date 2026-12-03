@@ -79,6 +79,37 @@ import UserNotifications
       pendingDeepLink = nil
       result(link)
 
+    case "showNotification":
+      guard let args = call.arguments as? [String: Any],
+            let title = args["title"] as? String,
+            let body = args["body"] as? String else {
+        result(makeFlutterError(.invalidArguments, message: "Missing notification arguments"))
+        return
+      }
+      let bookingId = args["booking_id"] as? String ?? ""
+      let content = UNMutableNotificationContent()
+      content.title = title
+      content.body = body
+      content.sound = .default
+      if !bookingId.isEmpty {
+        content.userInfo = [
+          "booking_id": bookingId,
+          "deep_link": "serveeasy://bookings/\(bookingId)"
+        ]
+      }
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.1, repeats: false)
+      let request = UNNotificationRequest(
+        identifier: "serveeasy_\(bookingId)_\(Date().timeIntervalSince1970)",
+        content: content,
+        trigger: trigger
+      )
+      do {
+        try await UNUserNotificationCenter.current().add(request)
+        result(nil)
+      } catch {
+        result(makeFlutterError(.pushError, message: error.localizedDescription))
+      }
+
     default:
       result(FlutterMethodNotImplemented)
     }
