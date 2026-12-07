@@ -8,6 +8,7 @@ import '../../data/mock/mock_api_interceptor.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_event.dart';
 import '../../features/auth/auth_state.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -72,10 +73,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(
-                        Icons.handyman_rounded,
-                        size: 56,
-                        color: theme.colorScheme.primary,
+                      Center(
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusLg),
+                          child: Image.asset(
+                            'assets/images/icon.png',
+                            width: 76,
+                            height: 76,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(

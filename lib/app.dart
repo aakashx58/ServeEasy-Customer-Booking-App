@@ -101,6 +101,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
       _authRepository.registerPushToken,
     );
     _wsNotificationSub = _wsClient.events.listen((event) {
+      if (!_cache.readNotificationsEnabled()) return;
       _pushChannel.showNotification(
         title: 'Booking ${event.status.displayLabel}',
         body:
@@ -146,6 +147,7 @@ class _ServeEasyAppState extends State<ServeEasyApp> {
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider.value(value: _cache),
         RepositoryProvider.value(value: _dioClient),
         RepositoryProvider.value(value: _serviceRepository),
         RepositoryProvider.value(value: _bookingRepository),

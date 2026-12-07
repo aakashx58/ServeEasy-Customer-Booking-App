@@ -13,6 +13,8 @@ class LocalCache {
   static const String _bookingsKey = 'cached_bookings';
   static const String _userKey = 'cached_user';
   static const String _themeModeKey = 'theme_mode';
+  static const String _locationEnabledKey = 'location_enabled';
+  static const String _notificationsEnabledKey = 'notifications_enabled';
 
   Box<dynamic>? _box;
 
@@ -82,6 +84,20 @@ class LocalCache {
         return ThemeMode.system;
     }
   }
+
+  Future<void> saveLocationEnabled(bool enabled) async {
+    await _box?.put(_locationEnabledKey, enabled);
+  }
+
+  bool readLocationEnabled() =>
+      (_box?.get(_locationEnabledKey) as bool?) ?? true;
+
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    await _box?.put(_notificationsEnabledKey, enabled);
+  }
+
+  bool readNotificationsEnabled() =>
+      (_box?.get(_notificationsEnabledKey) as bool?) ?? true;
 
   Future<void> clearAll() async {
     await _box?.clear();

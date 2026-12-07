@@ -40,7 +40,7 @@ class MockApiInterceptor extends Interceptor {
         'is_active': true,
         'rating': 4.9,
         'image_url':
-            'https://images.unsplash.com/photo-1581578731548-c64645cc6952?w=600',
+            'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&w=600&q=80',
         'location': {
           'provider_name': 'SparklePro Cleaners',
           'address': '210 Market St, San Francisco, CA',

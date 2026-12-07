@@ -57,6 +57,13 @@ import UserNotifications
   @MainActor
   private func handlePushMethod(call: FlutterMethodCall, result: @escaping FlutterResult) async {
     switch call.method {
+    case "hasPermission":
+      let settings = await UNUserNotificationCenter.current().notificationSettings()
+      result(
+        settings.authorizationStatus == .authorized ||
+        settings.authorizationStatus == .provisional
+      )
+
     case "requestPermission":
       do {
         let granted = try await UNUserNotificationCenter.current()
@@ -78,6 +85,12 @@ import UserNotifications
       let link = pendingDeepLink
       pendingDeepLink = nil
       result(link)
+
+    case "openAppSettings":
+      if let url = URL(string: UIApplication.openSettingsURLString) {
+        UIApplication.shared.open(url)
+      }
+      result(nil)
 
     case "showNotification":
       guard let args = call.arguments as? [String: Any],

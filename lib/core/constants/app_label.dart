@@ -111,6 +111,10 @@ class AppLabel {
   static const preferences = 'App Info';
   static const pushNotifications = 'Push Notifications';
   static const pushNotificationsSubtitle = 'Booking confirmations & live status';
+  static const locationAccess = 'Location Access';
+  static const locationAccessSubtitle = 'Show nearby providers & distance';
+  static const permissionDeniedSettings =
+      'Permission denied. Please enable it in device Settings.';
   static const appearance = 'Appearance';
   static const themeSystem = 'System';
   static const themeLight = 'Light';

@@ -43,6 +43,9 @@ class LocationService(private val activity: Activity) :
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "hasPermission" -> {
+                result.success(hasPermission())
+            }
             "getCurrentLocation" -> {
                 if (!hasPermission()) {
                     pendingMethodResult = result

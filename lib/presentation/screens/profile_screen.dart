@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/cache/local_cache.dart';
 import '../../core/constants/app_label.dart';
+import '../../core/platform/location_channel.dart';
+import '../../core/platform/push_channel.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_event.dart';
 import '../../features/auth/auth_state.dart';
@@ -13,8 +16,154 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../widgets/floating_dock_nav.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen>
+    with WidgetsBindingObserver {
+  late bool _locationEnabled;
+  late bool _notificationsEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final cache = context.read<LocalCache?>();
+    _locationEnabled = cache?.readLocationEnabled() ?? false;
+    _notificationsEnabled = cache?.readNotificationsEnabled() ?? false;
+    _syncPermissions();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncPermissions();
+    }
+  }
+
+  Future<void> _syncPermissions() async {
+    final cache = context.read<LocalCache?>();
+    final locationChannel = context.read<LocationChannel>();
+    final pushChannel = context.read<PushChannel>();
+
+    final osLocationGranted = await locationChannel.hasPermission();
+    final osPushGranted = await pushChannel.hasPermission();
+
+    final prefLocation = cache?.readLocationEnabled() ?? true;
+    final prefPush = cache?.readNotificationsEnabled() ?? true;
+
+    final effectiveLocation = osLocationGranted && prefLocation;
+    final effectivePush = osPushGranted && prefPush;
+
+    if (!mounted) return;
+    setState(() {
+      _locationEnabled = effectiveLocation;
+      _notificationsEnabled = effectivePush;
+    });
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          showCloseIcon: true,
+          dismissDirection: DismissDirection.horizontal,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _showOpenSettingsDialog({
+    required String title,
+    required String message,
+  }) async {
+    final openSettings = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+    if (openSettings == true && mounted) {
+      await context.read<PushChannel>().openAppSettings();
+    }
+  }
+
+  Future<void> _toggleLocation(bool value) async {
+    final cache = context.read<LocalCache?>();
+    if (!value) {
+      setState(() => _locationEnabled = false);
+      await cache?.saveLocationEnabled(false);
+      if (!mounted) return;
+      _showSnackBar('Location access paused in app.');
+      return;
+    }
+
+    try {
+      await context.read<LocationChannel>().getCurrentLocation();
+      if (!mounted) return;
+      setState(() => _locationEnabled = true);
+      await cache?.saveLocationEnabled(true);
+      _showSnackBar('Location access enabled.');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _locationEnabled = false);
+      await cache?.saveLocationEnabled(false);
+      await _showOpenSettingsDialog(
+        title: 'Enable Location Access',
+        message:
+            'Location permission is turned off in device settings. Open Settings to allow location access?',
+      );
+    }
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    final cache = context.read<LocalCache?>();
+    if (!value) {
+      setState(() => _notificationsEnabled = false);
+      await cache?.saveNotificationsEnabled(false);
+      if (!mounted) return;
+      _showSnackBar('Booking notifications muted.');
+      return;
+    }
+
+    final pushChannel = context.read<PushChannel>();
+    final granted = await pushChannel.requestPermission();
+    if (!mounted) return;
+    setState(() => _notificationsEnabled = granted);
+    await cache?.saveNotificationsEnabled(granted);
+    if (granted) {
+      _showSnackBar('Push notifications enabled.');
+    } else {
+      await _showOpenSettingsDialog(
+        title: 'Enable Push Notifications',
+        message:
+            'Notification permission is turned off in device settings. Open Settings to enable notifications?',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +174,7 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(title: const Text(AppLabel.profile)),
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, authState) {
-          final user =
-              authState is AuthAuthenticated ? authState.user : null;
+          final user = authState is AuthAuthenticated ? authState.user : null;
           final initial = (user?.name.isNotEmpty ?? false)
               ? user!.name[0].toUpperCase()
               : 'S';
@@ -149,7 +297,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
 
-              // App Info & Appearance Section
+              // App Info, Permissions & Appearance Section
               Text(
                 AppLabel.preferences,
                 style: AppTypography.labelLarge(context).copyWith(
@@ -164,24 +312,13 @@ class ProfileScreen extends StatelessWidget {
                     BlocBuilder<ThemeCubit, ThemeMode>(
                       builder: (context, mode) {
                         return ListTile(
-                          leading: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(
-                                AppSpacing.radiusSm,
-                              ),
-                            ),
-                            child: Icon(
-                              mode == ThemeMode.dark
-                                  ? Icons.dark_mode_outlined
-                                  : mode == ThemeMode.light
-                                      ? Icons.light_mode_outlined
-                                      : Icons.brightness_auto_outlined,
-                              color: theme.colorScheme.primary,
-                              size: 20,
-                            ),
+                          leading: _IconBadge(
+                            icon: mode == ThemeMode.dark
+                                ? Icons.dark_mode_outlined
+                                : mode == ThemeMode.light
+                                    ? Icons.light_mode_outlined
+                                    : Icons.brightness_auto_outlined,
+                            color: theme.colorScheme.primary,
                           ),
                           title: Text(
                             AppLabel.appearance,
@@ -193,7 +330,7 @@ class ProfileScreen extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.surfaceContainerHighest,
+                              color: theme.colorScheme.surface,
                               borderRadius:
                                   BorderRadius.circular(AppSpacing.radiusMd),
                             ),
@@ -232,6 +369,40 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: _IconBadge(
+                        icon: Icons.location_on_outlined,
+                        color: theme.colorScheme.secondary,
+                      ),
+                      title: Text(
+                        AppLabel.locationAccess,
+                        style: AppTypography.cardTitle(context),
+                      ),
+                      subtitle: Text(
+                        AppLabel.locationAccessSubtitle,
+                        style: AppTypography.bodySmall(context),
+                      ),
+                      value: _locationEnabled,
+                      onChanged: _toggleLocation,
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      secondary: _IconBadge(
+                        icon: Icons.notifications_active_outlined,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: Text(
+                        AppLabel.pushNotifications,
+                        style: AppTypography.cardTitle(context),
+                      ),
+                      subtitle: Text(
+                        AppLabel.pushNotificationsSubtitle,
+                        style: AppTypography.bodySmall(context),
+                      ),
+                      value: _notificationsEnabled,
+                      onChanged: _toggleNotifications,
+                    ),
+                    const Divider(height: 1),
                     _ProfileTile(
                       icon: Icons.info_outline,
                       iconColor: theme.colorScheme.onSurfaceVariant,
@@ -267,6 +438,25 @@ class ProfileScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+      ),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 }
@@ -332,14 +522,7 @@ class _ProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
-      ),
+      leading: _IconBadge(icon: icon, color: iconColor),
       title: Text(
         title,
         style: AppTypography.cardTitle(context),

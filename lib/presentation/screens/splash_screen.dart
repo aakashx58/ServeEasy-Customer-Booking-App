@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_label.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -13,10 +14,14 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.handyman_rounded,
-              size: 72,
-              color: theme.colorScheme.primary,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+              child: Image.asset(
+                'assets/images/icon.png',
+                width: 96,
+                height: 96,
+                fit: BoxFit.cover,
+              ),
             ),
             const SizedBox(height: 16),
             Text(

@@ -304,12 +304,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     child: Card(
                       child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: theme.colorScheme.primaryContainer,
-                          child: Icon(
-                            Icons.storefront_outlined,
-                            color: theme.colorScheme.primary,
-                          ),
+                        leading: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                          child: service.imageUrl != null
+                              ? CachedNetworkImage(
+                                  imageUrl: service.imageUrl!,
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 128,
+                                  memCacheHeight: 128,
+                                  placeholder: (_, _) => Container(
+                                    width: 48,
+                                    height: 48,
+                                    color: theme.colorScheme.primaryContainer,
+                                    child: Icon(
+                                      Icons.storefront_outlined,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                  errorWidget: (_, _, _) => Container(
+                                    width: 48,
+                                    height: 48,
+                                    color: theme.colorScheme.primaryContainer,
+                                    child: Icon(
+                                      Icons.storefront_outlined,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  width: 48,
+                                  height: 48,
+                                  color: theme.colorScheme.primaryContainer,
+                                  child: Icon(
+                                    Icons.storefront_outlined,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
                         ),
                         title: Text(
                           service.location.providerName,
@@ -358,75 +391,96 @@ class _FeaturedCarouselCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  theme.colorScheme.primary,
-                  theme.colorScheme.primaryContainer,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (service.imageUrl != null)
+                CachedNetworkImage(
+                  imageUrl: service.imageUrl!,
+                  fit: BoxFit.cover,
+                  memCacheWidth: 800,
+                  placeholder: (_, _) => Container(
+                    color: theme.colorScheme.primaryContainer,
+                  ),
+                  errorWidget: (_, _, _) => Container(
+                    color: theme.colorScheme.primaryContainer,
+                  ),
+                )
+              else
+                Container(color: theme.colorScheme.primaryContainer),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black.withValues(alpha: 0.25),
+                      Colors.black.withValues(alpha: 0.72),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-                  ),
-                  child: Text(
-                    service.category,
-                    style: AppTypography.labelSmall(context).copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  service.name,
-                  style: AppTypography.sectionTitle(context).copyWith(
-                    color: theme.colorScheme.onPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface.withValues(alpha: 0.92),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusFull),
+                      ),
                       child: Text(
-                        '${service.location.providerName} • ${service.durationMinutes} min',
-                        style: AppTypography.bodySmall(context).copyWith(
-                          color: theme.colorScheme.onPrimary
-                              .withValues(alpha: 0.9),
+                        service.category,
+                        style: AppTypography.labelSmall(context).copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    FilledButton.tonal(
-                      onPressed: onTap,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
+                    const Spacer(),
+                    Text(
+                      service.name,
+                      style: AppTypography.sectionTitle(context).copyWith(
+                        color: Colors.white,
                       ),
-                      child: Text('\$${service.price.toStringAsFixed(0)}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${service.location.providerName} • ${service.durationMinutes} min',
+                            style: AppTypography.bodySmall(context).copyWith(
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        FilledButton.tonal(
+                          onPressed: onTap,
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                          ),
+                          child: Text('\$${service.price.toStringAsFixed(0)}'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

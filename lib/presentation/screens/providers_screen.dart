@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import '../../features/connectivity/connectivity_cubit.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_event.dart';
 import '../../features/services/service_state.dart';
+import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../widgets/state_views.dart';
 
@@ -50,12 +52,44 @@ class ProvidersScreen extends StatelessWidget {
               final service = providers[index];
               return Card(
                 child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                    child: Icon(
-                      Icons.storefront_outlined,
-                      color: theme.colorScheme.primary,
-                    ),
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    child: service.imageUrl != null
+                        ? CachedNetworkImage(
+                            imageUrl: service.imageUrl!,
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 128,
+                            memCacheHeight: 128,
+                            placeholder: (_, _) => Container(
+                              width: 48,
+                              height: 48,
+                              color: theme.colorScheme.primaryContainer,
+                              child: Icon(
+                                Icons.storefront_outlined,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            errorWidget: (_, _, _) => Container(
+                              width: 48,
+                              height: 48,
+                              color: theme.colorScheme.primaryContainer,
+                              child: Icon(
+                                Icons.storefront_outlined,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          )
+                        : Container(
+                            width: 48,
+                            height: 48,
+                            color: theme.colorScheme.primaryContainer,
+                            child: Icon(
+                              Icons.storefront_outlined,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
                   ),
                   title: Text(
                     service.location.providerName,

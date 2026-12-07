@@ -74,5 +74,12 @@ ThemeData _buildTheme(AppColors colors, Brightness brightness) {
       height: 70,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      showCloseIcon: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      ),
+    ),
   );
 }

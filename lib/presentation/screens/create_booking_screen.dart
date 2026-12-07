@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../core/cache/local_cache.dart';
 import '../../core/constants/app_label.dart';
 import '../../core/platform/push_channel.dart';
 import '../../data/models/service_model.dart';
@@ -110,14 +111,18 @@ class _CreateBookingScreenState extends State<CreateBookingScreen> {
             final booking = state.lastCreatedBooking!;
             final router = GoRouter.of(context);
             final pushChannel = context.read<PushChannel>();
+            final notificationsEnabled =
+                context.read<LocalCache>().readNotificationsEnabled();
 
             // Show real OS notification for the newly created booking.
-            await pushChannel.showNotification(
-              title: 'Booking Created',
-              body:
-                  '${booking.serviceName} on ${booking.date} (${booking.slotLabel})',
-              bookingId: booking.id,
-            );
+            if (notificationsEnabled) {
+              await pushChannel.showNotification(
+                title: 'Booking Created',
+                body:
+                    '${booking.serviceName} on ${booking.date} (${booking.slotLabel})',
+                bookingId: booking.id,
+              );
+            }
 
             router.go('/home');
             router.push('/bookings/${booking.id}');

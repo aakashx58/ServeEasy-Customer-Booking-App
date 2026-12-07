@@ -32,6 +32,18 @@ class LocationChannel {
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.android);
 
+  Future<bool> hasPermission() async {
+    if (!_isMobile) return true;
+    try {
+      final granted = await _methodChannel.invokeMethod<bool>('hasPermission');
+      return granted ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   Future<UserCoordinates> getCurrentLocation() async {
     if (!_isMobile) {
       return defaultFallback;
@@ -71,6 +83,33 @@ class LocationChannel {
         lat: (map['lat'] as num).toDouble(),
         lng: (map['lng'] as num).toDouble(),
       );
+    }).handleError((Object error) {
+      if (error is PlatformException) {
+        throw PlatformBridgeException(
+          code: error.code,
+          message: friendlyMessage(error),
+        );
+      }
+      throw error;
     });
+  }
+
+  static String friendlyMessage(Object error) {
+    final String? code = error is PlatformBridgeException
+        ? error.code
+        : error is PlatformException
+            ? error.code
+            : null;
+    if (code == 'PERMISSION_DENIED') {
+      return 'Location access is turned off. Enable location in Settings to center the map on you.';
+    }
+    if (code == 'LOCATION_UNAVAILABLE') {
+      return 'Unable to detect your current location right now.';
+    }
+    if (error is PlatformBridgeException) return error.message;
+    if (error is PlatformException) {
+      return error.message ?? 'Unable to access location.';
+    }
+    return 'Unable to access location.';
   }
 }

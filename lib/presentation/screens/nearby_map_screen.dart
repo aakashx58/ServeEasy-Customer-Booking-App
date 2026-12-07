@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_label.dart';
 import '../../core/platform/location_channel.dart';
+import '../../core/platform/push_channel.dart';
 import '../../data/models/service_model.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_state.dart';
@@ -56,7 +57,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
       onError: (Object error) {
         if (!mounted) return;
         setState(() {
-          _permissionError = error.toString();
+          _permissionError = LocationChannel.friendlyMessage(error);
         });
       },
     );
@@ -72,7 +73,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _permissionError = e.toString());
+      setState(() => _permissionError = LocationChannel.friendlyMessage(e));
     }
   }
 
@@ -213,12 +214,48 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     color: theme.colorScheme.errorContainer,
                     child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        _permissionError!,
-                        style: AppTypography.bodySmall(context).copyWith(
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.location_off_outlined,
+                            size: 18,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _permissionError!,
+                              style: AppTypography.bodySmall(context).copyWith(
+                                color: theme.colorScheme.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                context.read<PushChannel>().openAppSettings(),
+                            child: Text(
+                              'Settings',
+                              style: AppTypography.labelMedium(context).copyWith(
+                                color: theme.colorScheme.onErrorContainer,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: theme.colorScheme.onErrorContainer,
+                            ),
+                            onPressed: () =>
+                                setState(() => _permissionError = null),
+                          ),
+                        ],
                       ),
                     ),
                   ),

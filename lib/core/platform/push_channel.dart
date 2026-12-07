@@ -28,6 +28,18 @@ class PushChannel {
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.android);
 
+  Future<bool> hasPermission() async {
+    if (!_isMobile) return true;
+    try {
+      final granted = await _channel.invokeMethod<bool>('hasPermission');
+      return granted ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   Future<bool> requestPermission() async {
     if (!_isMobile) return true;
     try {
@@ -38,6 +50,17 @@ class PushChannel {
       return false;
     } on MissingPluginException {
       return false;
+    }
+  }
+
+  Future<void> openAppSettings() async {
+    if (!_isMobile) return;
+    try {
+      await _channel.invokeMethod<void>('openAppSettings');
+    } on PlatformException catch (e) {
+      AppLogger.w('openAppSettings failed: ${e.code}');
+    } on MissingPluginException {
+      // Ignored on unsupported hosts
     }
   }
 

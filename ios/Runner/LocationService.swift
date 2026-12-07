@@ -34,6 +34,10 @@ final class LocationService: NSObject, CLLocationManagerDelegate, FlutterStreamH
 
   private func handle(call: FlutterMethodCall, result: @escaping FlutterResult) async {
     switch call.method {
+    case "hasPermission":
+      let status = manager.authorizationStatus
+      result(status == .authorizedWhenInUse || status == .authorizedAlways)
+
     case "getCurrentLocation":
       do {
         let coords = try await fetchCurrentLocation()

@@ -51,6 +51,9 @@ class PushService(private val activity: Activity) : MethodChannel.MethodCallHand
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "hasPermission" -> {
+                result.success(hasNotificationPermission())
+            }
             "requestPermission" -> {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                     result.success(true)
@@ -79,6 +82,16 @@ class PushService(private val activity: Activity) : MethodChannel.MethodCallHand
             "consumeInitialNotification" -> {
                 result.success(null)
             }
+            "openAppSettings" -> {
+                val intent = Intent(
+                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", activity.packageName, null)
+                ).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.startActivity(intent)
+                result.success(null)
+            }
             "showNotification" -> {
                 val title = call.argument<String>("title") ?: "ServeEasy"
                 val body = call.argument<String>("body") ?: ""
@@ -88,6 +101,19 @@ class PushService(private val activity: Activity) : MethodChannel.MethodCallHand
             }
             else -> result.notImplemented()
         }
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        val manager =
+            activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (!manager.areNotificationsEnabled()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+        return true
     }
 
     private fun createNotificationChannel() {
