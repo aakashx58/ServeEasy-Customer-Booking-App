@@ -97,11 +97,11 @@ class _ProfileScreenState extends State<ProfileScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: const Text(AppLabel.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Open Settings'),
+            child: const Text(AppLabel.openSettings),
           ),
         ],
       ),
@@ -117,25 +117,29 @@ class _ProfileScreenState extends State<ProfileScreen>
       setState(() => _locationEnabled = false);
       await cache?.saveLocationEnabled(false);
       if (!mounted) return;
-      _showSnackBar('Location access paused in app.');
+      _showSnackBar(AppLabel.locationPaused);
       return;
     }
 
+    final sw = Stopwatch()..start();
     try {
       await context.read<LocationChannel>().getCurrentLocation();
       if (!mounted) return;
       setState(() => _locationEnabled = true);
       await cache?.saveLocationEnabled(true);
-      _showSnackBar('Location access enabled.');
+      _showSnackBar(AppLabel.locationEnabled);
     } catch (_) {
+      sw.stop();
       if (!mounted) return;
       setState(() => _locationEnabled = false);
       await cache?.saveLocationEnabled(false);
-      await _showOpenSettingsDialog(
-        title: 'Enable Location Access',
-        message:
-            'Location permission is turned off in device settings. Open Settings to allow location access?',
-      );
+      // Only show Open Settings dialog if the OS blocked the native prompt immediately.
+      if (sw.elapsedMilliseconds < 250) {
+        await _showOpenSettingsDialog(
+          title: AppLabel.enableLocationTitle,
+          message: AppLabel.enableLocationMessage,
+        );
+      }
     }
   }
 
@@ -145,22 +149,23 @@ class _ProfileScreenState extends State<ProfileScreen>
       setState(() => _notificationsEnabled = false);
       await cache?.saveNotificationsEnabled(false);
       if (!mounted) return;
-      _showSnackBar('Booking notifications muted.');
+      _showSnackBar(AppLabel.notificationsMuted);
       return;
     }
 
     final pushChannel = context.read<PushChannel>();
+    final sw = Stopwatch()..start();
     final granted = await pushChannel.requestPermission();
+    sw.stop();
     if (!mounted) return;
     setState(() => _notificationsEnabled = granted);
     await cache?.saveNotificationsEnabled(granted);
     if (granted) {
-      _showSnackBar('Push notifications enabled.');
-    } else {
+      _showSnackBar(AppLabel.notificationsEnabled);
+    } else if (sw.elapsedMilliseconds < 250) {
       await _showOpenSettingsDialog(
-        title: 'Enable Push Notifications',
-        message:
-            'Notification permission is turned off in device settings. Open Settings to enable notifications?',
+        title: AppLabel.enableNotificationsTitle,
+        message: AppLabel.enableNotificationsMessage,
       );
     }
   }
@@ -407,7 +412,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       icon: Icons.info_outline,
                       iconColor: theme.colorScheme.onSurfaceVariant,
                       title: AppLabel.appVersion,
-                      subtitle: '1.0.0',
+                      subtitle: AppLabel.appVersionValue,
                     ),
                   ],
                 ),

@@ -192,7 +192,9 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                '${activeServices.length} providers nearby',
+                                AppLabel.providersNearbyCount(
+                                  activeServices.length,
+                                ),
                                 style: AppTypography.labelMedium(context),
                               ),
                             ],
@@ -238,7 +240,7 @@ class _NearbyMapScreenState extends State<NearbyMapScreen> {
                             onPressed: () =>
                                 context.read<PushChannel>().openAppSettings(),
                             child: Text(
-                              'Settings',
+                              AppLabel.settings,
                               style: AppTypography.labelMedium(context).copyWith(
                                 color: theme.colorScheme.onErrorContainer,
                                 fontWeight: FontWeight.bold,
