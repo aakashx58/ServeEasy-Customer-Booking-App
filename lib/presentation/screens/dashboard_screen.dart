@@ -8,7 +8,6 @@ import '../../data/models/service_model.dart';
 import '../../features/auth/auth_bloc.dart';
 import '../../features/auth/auth_state.dart';
 import '../../features/bookings/bookings_bloc.dart';
-import '../../features/bookings/bookings_state.dart';
 import '../../features/connectivity/connectivity_cubit.dart';
 import '../../features/services/service_bloc.dart';
 import '../../features/services/service_event.dart';
@@ -70,7 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Hi, $userName',
+          AppLabel.greeting(userName),
           style: AppTypography.titleMedium(context)
               .copyWith(fontWeight: FontWeight.bold),
         ),

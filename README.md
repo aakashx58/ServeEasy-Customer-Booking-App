@@ -63,21 +63,22 @@ xcrun simctl openurl booted "serveeasy://bookings/bk-101"
 ## 3. Architecture Write-Up
 
 ### Folder Structure
-- `lib/core/`: Environment config (`--dart-define`), redacted `AppLogger`, Hive `LocalCache`, `DioClient` (Auth + 401 + Mock interceptors), `BookingWsClient`, `GoRouter` deep-link router, and typed Dart platform channels.
+- `lib/core/`: `dev`/`stage`/`prod` environment config (`--dart-define` / `--dart-define-from-file`), `AppLabel` constants, `AppLogger` + `LogSanitizer`, `ResponsiveUtils`, Hive `LocalCache`, `DioClient` (Auth + 401 + Mock interceptors), `BookingWsClient`, `GoRouter` (`serveeasy://` deep links), and typed Dart platform channels.
 - `lib/data/`: Immutable `Equatable` models (`UserModel`, `ServiceModel`, `TimeSlotModel`, `BookingModel`), `MockApiInterceptor`, and repositories (`AuthRepository`, `ServiceRepository`, `BookingRepository`).
-- `lib/features/`: Feature-scoped BLoCs/Cubits (`AuthBloc`, `ServiceBloc`, `BookingsBloc`, `ConnectivityCubit`).
-- `lib/presentation/`: 10 responsive screens, `AdaptiveSplitLayout` (list-and-detail split view on iPad in portrait & landscape), `NativeNearbyMap` (`UiKitView`), and standard Loading/Empty/Error/Offline views.
+- `lib/features/`: Feature-scoped BLoCs/Cubits (`AuthBloc`, `ServiceBloc`, `BookingsBloc`, `ConnectivityCubit`, `ThemeCubit`).
+- `lib/presentation/`: Responsive screens (`DashboardScreen`, `ServicesScreen`, `NearbyMapScreen`, `BookingsScreen`, `BookingDetailScreen`, `CreateBookingScreen`, `ProvidersScreen`, `NotificationsScreen`, `ProfileScreen`, `LoginScreen`, `RegisterScreen`, `SplashScreen`), `FloatingDockNav`, `AdaptiveSplitLayout` (iPad split-view), `NativeNearbyMap` (`UiKitView` on iOS, OpenStreetMap `FlutterMap` on Android), `BookingStatusBadge`, and `StateViews`.
 - `ios/Runner/`: Native Swift modules (`KeychainService.swift`, `LocationService.swift`, `NearbyMapView.swift`, `AppDelegate.swift`, `PlatformErrors.swift`).
+- `android/app/src/main/kotlin/`: Native Kotlin modules (`KeychainService.kt`, `LocationService.kt`, `PushService.kt`, `MainActivity.kt`) with matching channel and typed-error contracts.
 
 ### State Management Choice (`flutter_bloc`)
-`flutter_bloc` provides explicit `Event -> State` transitions, immutable `Equatable` states, and clean separation from UI and transport layers. To scale to 30+ screens, only cross-cutting global state (`AuthBloc`, `ConnectivityCubit`) is provided at the app root, while screen-specific flows are route-scoped and depend strictly on repository interfaces.
+`flutter_bloc` provides explicit `Event -> State` transitions, immutable `Equatable` states, and clean separation from UI and transport layers. To scale to 30+ screens, only cross-cutting global state (`AuthBloc`, `ConnectivityCubit`, `ThemeCubit`) is provided at the app root, while screen-specific flows are route-scoped and depend strictly on repository interfaces.
 
 ### Offline Cache & WebSocket Design
-- **Offline:** Services and bookings are cached locally in Hive (JWT tokens are **never** cached in Hive—only in iOS Keychain). `ConnectivityCubit` monitors network state, displays a persistent `OfflineBanner`, disables server mutations offline, and auto-refreshes when connectivity returns.
-- **WebSocket:** `BookingWsClient` streams `{ booking_id, status, updated_at }` into `BookingsBloc` to update both list and timeline views in real time, with exponential backoff reconnection (`1s -> 2s -> 4s ... max 30s`).
+- **Offline:** Services, bookings, theme mode, and permission preferences are cached locally in Hive (JWT tokens are **never** cached in Hive—only in iOS Keychain / Android Keystore). `ConnectivityCubit` monitors network state, displays a persistent `OfflineBanner`, disables server mutations offline, and auto-refreshes when connectivity returns.
+- **WebSocket:** `BookingWsClient` streams `{ booking_id, status, updated_at }` into `BookingsBloc` to update list, timeline, and native notification popups in real time, with exponential backoff reconnection (`1s -> 2s -> 4s ... max 30s`).
 
 ### Platform Channels & MapKit Platform View
-All Swift modules use `async/await` and `@MainActor` for UI/CoreLocation operations and return typed `FlutterError` codes (`KEYCHAIN_ERROR`, `PERMISSION_DENIED`, `LOCATION_UNAVAILABLE`, `PUSH_ERROR`). `LocationService` stops `CLLocationManager` updates in `EventChannel.onCancel` when the Nearby Map closes to preserve battery. `NearbyMapView` embeds `MKMapView` via `UiKitView` and forwards pin taps over a view-scoped `MethodChannel`.
+All Swift modules use `async/await` and `@MainActor` for UI/CoreLocation operations and return typed `FlutterError` codes (`KEYCHAIN_ERROR`, `PERMISSION_DENIED`, `LOCATION_UNAVAILABLE`, `PUSH_ERROR`). Android mirrors the same channel contracts in Kotlin (`AndroidKeyStore`, `LocationManager`, `NotificationManager`, and System Settings intents). `LocationService` stops updates in `EventChannel.onCancel` when the Nearby Map closes to preserve battery. `NearbyMapView` embeds `MKMapView` via `UiKitView` on iOS and `FlutterMap` on Android, forwarding pin taps back to Flutter.
 
 ---
 

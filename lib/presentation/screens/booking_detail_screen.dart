@@ -25,14 +25,14 @@ class BookingDetailScreen extends StatelessWidget {
         leading: Navigator.canPop(context)
             ? null
             : Semantics(
-                label: 'Back to home',
+                label: AppLabel.backToHome,
                 button: true,
                 child: IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => context.go('/home'),
                 ),
               ),
-        title: Text('Booking #$bookingId'),
+        title: Text(AppLabel.bookingTitle(bookingId)),
       ),
       body: BlocBuilder<BookingsBloc, BookingsState>(
         builder: (context, state) {
@@ -61,7 +61,7 @@ class BookingDetailContent extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text(AppLabel.cancelBookingTitle),
         content: Text(
-          'Are you sure you want to cancel ${booking.serviceName} on ${booking.date}?',
+          AppLabel.cancelBookingConfirm(booking.serviceName, booking.date),
         ),
         actions: [
           TextButton(
@@ -122,7 +122,7 @@ class BookingDetailContent extends StatelessWidget {
                   if (booking.notes != null && booking.notes!.isNotEmpty) ...[
                     const Divider(height: 24),
                     Text(
-                      'Notes: ${booking.notes}',
+                      AppLabel.notesPrefix(booking.notes!),
                       style: AppTypography.bodyMedium(context),
                     ),
                   ],
@@ -140,7 +140,9 @@ class BookingDetailContent extends StatelessWidget {
           _StatusTimeline(currentStatus: booking.status),
           const SizedBox(height: 12),
           Text(
-            'Last updated: ${DateFormat.yMMMd().add_jm().format(booking.updatedAt.toLocal())}',
+            AppLabel.lastUpdated(
+              DateFormat.yMMMd().add_jm().format(booking.updatedAt.toLocal()),
+            ),
             style: AppTypography.bodySmall(context).copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),

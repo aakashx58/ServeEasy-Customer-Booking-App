@@ -115,6 +115,18 @@ class AppLabel {
   static const locationAccessSubtitle = 'Show nearby providers & distance';
   static const permissionDeniedSettings =
       'Permission denied. Please enable it in device Settings.';
+  static const cancel = 'Cancel';
+  static const openSettings = 'Open Settings';
+  static const enableLocationTitle = 'Enable Location Access';
+  static const enableLocationMessage =
+      'Location permission is turned off in device settings. Open Settings to allow location access?';
+  static const enableNotificationsTitle = 'Enable Push Notifications';
+  static const enableNotificationsMessage =
+      'Notification permission is turned off in device settings. Open Settings to enable notifications?';
+  static const locationPaused = 'Location access paused in app.';
+  static const locationEnabled = 'Location access enabled.';
+  static const notificationsMuted = 'Booking notifications muted.';
+  static const notificationsEnabled = 'Push notifications enabled.';
   static const appearance = 'Appearance';
   static const themeSystem = 'System';
   static const themeLight = 'Light';
@@ -132,4 +144,18 @@ class AppLabel {
   static const somethingWentWrong = 'Something went wrong';
   static const retry = 'Retry';
   static const selectItemDetails = 'Select an item to view details';
+  static const settings = 'Settings';
+  static const appVersionValue = '1.0.0';
+  static const backToHome = 'Back to home';
+
+  // Dynamic formatted labels
+  static String greeting(String name) => 'Hi, $name';
+  static String bookingTitle(String id) => 'Booking #$id';
+  static String cancelBookingConfirm(String name, String date) =>
+      'Are you sure you want to cancel $name on $date?';
+  static String notesPrefix(String notes) => 'Notes: $notes';
+  static String lastUpdated(String formatted) => 'Last updated: $formatted';
+  static String providersNearbyCount(int count) => '$count providers nearby';
+  static String upToPrice(double price) =>
+      'Up to \$${price.toStringAsFixed(0)}';
 }

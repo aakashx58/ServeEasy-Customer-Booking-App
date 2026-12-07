@@ -145,7 +145,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       ),
                       const Spacer(),
                       Text(
-                        'Up to \$${maxPrice.toStringAsFixed(0)}',
+                        AppLabel.upToPrice(maxPrice),
                         style: AppTypography.labelMedium(ctx),
                       ),
                     ],
